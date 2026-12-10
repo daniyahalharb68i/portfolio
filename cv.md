@@ -2,7 +2,7 @@
 
 **Cybersecurity & Digital Forensics Graduate** · Saudi Arabia
 daniyahalharb68i@gmail.com · +966 508 775 250
-Portfolio: https://daniyahalharb68i.github.io/portfolio/ · LinkedIn: https://www.linkedin.com/in/daniyah-alharbi-51223734a · GitHub: https://github.com/daniyahalharb68i
+Portfolio: https://daniyahalharb68i.github.io/portfolio/ · LinkedIn: https://www.linkedin.com/in/daniyah-alharbi-51223734a · GitHub: https://github.com/daniyahalharb68i · X: https://x.com/daniyah_alharbi
 
 ## Summary
 
