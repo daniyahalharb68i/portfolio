@@ -27,16 +27,16 @@ Cybersecurity & Forensic Computing graduate specializing in digital and mobile f
 ## Awards
 
 **1st Place — AI Hackathon, Al-Madinah** · December 2026
-University of Prince Mugrin · organized by Manara with the Ministry of Communications and IT · enabled by AWS · Team TRINOVA
+University of Prince Mugrin · organized by Manara with the Ministry of Communications and IT · enabled by AWS · Team TRINOVA (Daniyah Alharbi, Leen Alrifai, Waad Alhazmi)
 - Project "A Store That Never Stops": migrated a small Saudi e-commerce store to a highly available AWS architecture (CloudFront, ALB, Auto Scaling EC2 across two AZs, RDS Multi-AZ, S3, VPC endpoints) at ~41% lower yearly cost
 - Generative AI on Amazon Bedrock (Nova Lite): product translation into 12 languages based on the Nusuk app's languages, Guardrails against health claims and misleading content, back-translation for human review, automated outage and weekly sales emails
-- Site: https://daniyahalharb68i.github.io/portfolio/hackathon/
+- Site: https://daniyahalharb68i.github.io/portfolio/hackathon/ · Live store: https://d178nti0ht7waa.cloudfront.net/
 
 ## Projects
 
-- **ECC Policy Review Map** (2026) — NCA ECC-2:2024 compliance workbench: 108 controls, three-layer assessment, GECC-2:2026 evidence checklist, remediation roadmap, PDF report. https://daniyahalharb68i.github.io/ecc-policy-review-map/
-- **Saudi Cybersecurity Ecosystem** (2026) — interactive bilingual map of regulators, frameworks, players, services and sectors. https://daniyahalharb68i.github.io/cybersecurity-ecosystem/
-- **MobiGard** (graduation project, 2026) — Android app scoring installed apps' permission risk with a cloud AI backend; Jetpack Compose, Render, PDF reports
+- **ECC Policy Review Map** (2026) — NCA ECC-2:2024 compliance workbench: 108 controls, three-layer assessment, GECC-2:2026 evidence checklist, remediation roadmap, PDF report. https://daniyahalharb68i.github.io/ecc-policy-review-map/ · Code: https://github.com/daniyahalharb68i/ecc-policy-review-map
+- **Saudi Cybersecurity Ecosystem** (2026) — interactive bilingual map (NCA, SDAIA, DGA, CST, SAMA) of regulators, frameworks, players, services and sectors. https://daniyahalharb68i.github.io/cybersecurity-ecosystem/ · Code: https://github.com/daniyahalharb68i/cybersecurity-ecosystem
+- **MobiGard** (graduation project, 2026) — Android app scoring installed apps' permission risk with a cloud AI backend; Jetpack Compose, Render, PDF reports, grade A. Code: https://github.com/waad4020134/MobiGard and https://github.com/MobiGard-Server/mobigard-server-2
 - **DigiMart Security Risk Assessment** — NIST SP 800-30, OWASP Risk Rating, ISO/IEC 27005; SLE/ALE; IRP/DRP/BCP
 - **Private Cloud (Raspberry Pi & Nextcloud)** — HTTPS/TLS, MariaDB, firewall rules, authentication
 - **Mobile Forensics Case** — Samsung Galaxy S7 investigation with Magnet AXIOM
