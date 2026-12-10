@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>متجر لا يتوقف — فريق TRINOVA</title>
+<meta name="claude:search" content="An interactive Arabic website version of a cloud hackathon presentation about moving a small Saudi online store, Dar Al-Oud, from one server to a resilient AWS architecture. Visitors run a failure simulator, explore architecture and security layers, compare yearly costs with an outage slider, and read the generative AI features. Dark navy design with amber accents. Also a pitch deck or case study page.">
+<meta name="description" content="«متجر لا يتوقف» — مشروع فريق TRINOVA الفائز بالمركز الأول في هاكاثون الذكاء الاصطناعي بالمدينة المنورة 2026: نقل متجر دار العود إلى بنية AWS عالية التوافر مع ذكاء اصطناعي توليدي على Amazon Bedrock.">
+<link rel="canonical" href="https://daniyahalharb68i.github.io/portfolio/hackathon/">
+<meta name="author" content="Daniyah Alharbi — دانية الحربي">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  /* VOICE: confident pitch, a store owner can follow it
+     IDEA: an operations console for a shop that never goes down
+     PICTURE: live failure simulator of the AWS architecture
+     COLOUR/TYPE: deep navy, AWS amber, green for "running"; Cairo + Plex Arabic
+     LAYOUT: one long story in the order of the deck, each section with one interactive part */
+  :root {
+    --bg: #0c111c; --bg2: #121a29; --card: #162033; --card2: #1b2740;
+    --line: rgba(255,170,60,.16); --line2: rgba(255,255,255,.08);
+    --ink: #f3f0ea; --muted: #a7afc2; --dim: #6e7891;
+    --amber: #ff9f1c; --amber2: #ffb547; --ok: #34d399; --bad: #ff5d5d; --blue: #5aa9ff;
+    --r: 16px; --ease: cubic-bezier(.2,.8,.2,1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { background: var(--bg); color: var(--ink); font: 16px/1.75 'IBM Plex Sans Arabic', 'Cairo', sans-serif; overflow-x: clip; }
+  h1, h2, h3, h4 { font-family: 'Cairo', sans-serif; line-height: 1.25; }
+  a { color: inherit; }
+  .num { font-family: 'Cairo', sans-serif; font-variant-numeric: tabular-nums; }
+  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 22px; }
+  section { padding: 90px 0; position: relative; }
+  section.alt { background: var(--bg2); }
+  .eyebrow { color: var(--amber); font-weight: 700; font-size: 14px; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+  .eyebrow::before { content: ''; width: 22px; height: 3px; border-radius: 3px; background: var(--amber); }
+  h2 { font-size: clamp(30px, 4.5vw, 46px); font-weight: 900; margin-bottom: 14px; }
+  .lead { color: var(--muted); max-width: 680px; font-size: 17px; }
+  .card { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 24px; transition: transform .35s var(--ease), border-color .3s; }
+  .card:hover { border-color: var(--line); }
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+  .reveal.in { opacity: 1; transform: none; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; font: 700 15px 'Cairo', sans-serif; text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: all .25s var(--ease); min-height: 44px; }
+  .btn-amber { background: var(--amber); color: #1a1205; box-shadow: 0 10px 28px -10px rgba(255,159,28,.8); }
+  .btn-amber:hover { background: var(--amber2); transform: translateY(-2px); }
+  .btn-line { background: transparent; color: var(--ink); border-color: var(--line2); }
+  .btn-line:hover { border-color: var(--amber); color: var(--amber); }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+
+  /* nav */
+  nav { position: sticky; top: 0; z-index: 50; background: rgba(12,17,28,.85); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line2); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+  .logo { font: 900 18px 'Cairo'; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+  .logo i { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 rgba(52,211,153,.7); animation: ping 2s infinite; }
+  @keyframes ping { 70%,100% { box-shadow: 0 0 0 10px rgba(52,211,153,0); } }
+  .navlinks { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .navlinks a { white-space: nowrap; text-decoration: none; color: var(--muted); font-size: 14px; padding: 8px 12px; border-radius: 999px; }
+  .navlinks a:hover, .navlinks a.on { color: var(--ink); background: var(--card); }
+  #bar { position: fixed; top: 0; right: 0; height: 3px; width: 0; background: var(--amber); z-index: 60; }
+
+  /* hero */
+  .hero { padding: 70px 0 80px; background: radial-gradient(800px 420px at 20% 10%, rgba(255,159,28,.16), transparent 70%), radial-gradient(600px 400px at 90% 80%, rgba(90,169,255,.1), transparent 70%); }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
+  .award { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px; background: linear-gradient(90deg, rgba(255,200,80,.2), rgba(255,159,28,.08)); border: 1px solid rgba(255,200,80,.5); font-weight: 700; margin-bottom: 22px; }
+  .hero h1 { font-size: clamp(46px, 8vw, 92px); font-weight: 900; color: var(--amber); line-height: 1.1; }
+  .hero .sub { font: 800 clamp(20px, 2.6vw, 28px) 'Cairo'; margin: 10px 0 6px; }
+  .hero .tag { color: var(--amber2); font-weight: 700; font-size: 18px; }
+  .team { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line2); color: var(--muted); }
+  .team b { color: var(--ink); }
+  .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+  .shop { background: linear-gradient(160deg, #241a10, #120d08); border: 1px solid rgba(255,159,28,.3); border-radius: 22px; padding: 18px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8); position: relative; }
+  .shop-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--dim); margin-bottom: 14px; }
+  .shop-top span:first-child { display: flex; gap: 5px; } .shop-top span:first-child i { width: 9px; height: 9px; border-radius: 50%; background: #3a3024; }
+  .shop-body { border-radius: 14px; padding: 28px 22px; background: radial-gradient(circle at 80% 70%, rgba(255,159,28,.25), transparent 60%), #1a130c; min-height: 230px; display: flex; flex-direction: column; justify-content: center; }
+  .shop-body h3 { font-size: 32px; color: #f5d9a8; }
+  .shop-body p { color: #c9b08a; margin: 4px 0 18px; }
+  .shop-body .pill { align-self: flex-start; background: #d8a34a; color: #2a1a06; padding: 6px 18px; border-radius: 999px; font-weight: 800; }
+  .uptime { position: absolute; bottom: -18px; inset-inline-start: 22px; display: flex; gap: 8px; align-items: center; background: var(--card2); border: 1px solid rgba(52,211,153,.4); padding: 8px 14px; border-radius: 12px; font-weight: 700; font-size: 14px; }
+  .uptime i { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); }
+
+  /* problem */
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; margin-top: 40px; }
+  .stat .big { font: 900 clamp(30px, 3.6vw, 42px) 'Cairo'; color: var(--amber); line-height: 1.1; }
+  .stat .big small { font-size: .5em; color: var(--muted); font-weight: 700; }
+  .stat p { color: var(--muted); margin-top: 8px; font-size: 15px; }
+  .src { color: var(--dim); font-size: 13px; margin-top: 16px; }
+
+  /* simulator */
+  .sim { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); gap: 20px; margin-top: 40px; }
+  .mode { display: inline-flex; background: var(--card); border: 1px solid var(--line2); border-radius: 999px; padding: 4px; margin-bottom: 16px; }
+  .mode button { border: 0; background: transparent; color: var(--muted); font: 700 14px 'Cairo'; padding: 8px 16px; border-radius: 999px; cursor: pointer; min-height: 40px; }
+  .mode button.on { background: var(--amber); color: #1a1205; }
+  .board { background: #0a0f19; border: 1px solid var(--line2); border-radius: var(--r); padding: 20px; position: relative; overflow: hidden; }
+  .status { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 12px 16px; border-radius: 12px; font-weight: 800; margin-bottom: 18px; background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.35); color: var(--ok); transition: all .3s; }
+  .status.down { background: rgba(255,93,93,.12); border-color: rgba(255,93,93,.45); color: var(--bad); }
+  .status .loss { font-size: 14px; }
+  .flow { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .node { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line2); font-weight: 700; font-size: 14px; transition: all .35s var(--ease); position: relative; }
+  .node small { display: block; font-weight: 400; color: var(--dim); font-size: 12px; }
+  .node .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none; }
+  .node.down { border-color: rgba(255,93,93,.6); background: rgba(255,93,93,.08); opacity: .75; }
+  .node.down .dot { background: var(--bad); }
+  .node.new { animation: born .6s var(--ease); border-color: rgba(52,211,153,.6); }
+  .node.peak { border-style: dashed; border-color: rgba(255,159,28,.6); }
+  .node.standby .dot { background: var(--blue); }
+  @keyframes born { from { opacity: 0; transform: scale(.85); } }
+  .pipe { width: 2px; height: 26px; background: repeating-linear-gradient(to bottom, var(--amber) 0 6px, transparent 6px 12px); background-size: 2px 12px; animation: flow .6s linear infinite; opacity: .8; }
+  .pipe.dead { background: var(--bad); animation: none; opacity: .4; }
+  @keyframes flow { to { background-position: 0 12px; } }
+  .azs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+  .az { border: 1px dashed var(--line2); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; transition: all .35s; }
+  .az h5 { font: 700 12px 'Cairo'; color: var(--dim); }
+  .az.down { border-color: rgba(255,93,93,.5); background: rgba(255,93,93,.05); }
+  .single { display: none; flex-direction: column; align-items: center; gap: 0; }
+  .old .flow { display: none; } .old .single { display: flex; }
+  .bignode { padding: 22px 26px; text-align: center; }
+  .s3 { margin-top: 12px; }
+  .ctrls { display: flex; flex-direction: column; gap: 10px; }
+  .ctrls button { text-align: start; display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line2); background: var(--card); color: var(--ink); font: 700 15px 'Cairo'; cursor: pointer; transition: all .25s var(--ease); min-height: 52px; }
+  .ctrls button span { font-size: 22px; }
+  .ctrls button small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+  .ctrls button:hover { border-color: var(--amber); transform: translateX(-4px); }
+  .ctrls button:disabled { opacity: .5; cursor: wait; transform: none; }
+  .ctrls .reset { justify-content: center; background: transparent; }
+  .log { margin-top: 14px; background: #0a0f19; border: 1px solid var(--line2); border-radius: 14px; padding: 14px; font-size: 13px; max-height: 210px; overflow: auto; }
+  .log div { padding: 4px 0; border-bottom: 1px solid var(--line2); color: var(--muted); }
+  .log div:last-child { border: 0; }
+  .log b { color: var(--amber); font-family: 'JetBrains Mono', monospace; font-weight: 500; margin-inline-end: 8px; }
+  .log .g { color: var(--ok); } .log .r { color: var(--bad); }
+
+  /* journey */
+  .tabs { display: flex; gap: 8px; margin: 30px 0 18px; flex-wrap: wrap; }
+  .tabs button { border: 1px solid var(--line2); background: var(--card); color: var(--muted); font: 700 16px 'Cairo'; padding: 10px 24px; border-radius: 999px; cursor: pointer; min-height: 44px; }
+  .tabs button.on { background: var(--amber); color: #1a1205; border-color: transparent; }
+  .journey { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 18px; }
+  .jpanel { display: none; } .jpanel.on { display: block; animation: born .4s var(--ease); }
+  .jpanel ul { list-style: none; display: grid; gap: 10px; margin: 14px 0; }
+  .jpanel li { padding: 12px 16px; border-radius: 12px; background: var(--card2); }
+  .jpanel .feel { display: inline-block; margin-top: 6px; padding: 6px 14px; border-radius: 999px; background: rgba(255,159,28,.14); color: var(--amber2); font-weight: 700; }
+  .client h4 { color: var(--amber); font-size: 20px; margin-bottom: 10px; }
+  .client dl { display: grid; gap: 10px; } .client dt { color: var(--dim); font-size: 13px; } .client dd { font-weight: 600; }
+  .goal { margin-top: 18px; padding: 16px 20px; border-radius: 14px; background: var(--amber); color: #1a1205; font-weight: 700; }
+
+  /* AI */
+  .ai-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin-top: 36px; }
+  .ai-grid .card h3 { font-size: 20px; color: var(--amber); margin-bottom: 10px; }
+  .ai-grid .card p, .ai-grid .card li { color: var(--muted); font-size: 15px; }
+  .ai-grid ul { list-style: none; display: grid; gap: 6px; }
+  .meter { margin-top: 14px; }
+  .meter .row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+  .meter .trk { height: 8px; border-radius: 8px; background: var(--card2); overflow: hidden; margin: 4px 0 10px; }
+  .meter .fill { height: 100%; width: 0; background: var(--amber); border-radius: 8px; transition: width 1.2s var(--ease); }
+  .langs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .langs span { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line2); cursor: pointer; transition: all .2s; }
+  .langs span.on, .langs span:hover { border-color: var(--amber); color: var(--amber); }
+  .trans { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--card2); font-size: 14px; min-height: 72px; }
+  .mail { background: #f4f6fa; color: #1b2233; border-radius: 12px; padding: 14px; font-size: 13px; margin-top: 12px; direction: rtl; }
+  .mail .from { color: #5b6477; font-size: 12px; margin-bottom: 6px; }
+  .mail b { color: #0c111c; }
+  .why { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .why .card { background: linear-gradient(135deg, rgba(255,159,28,.16), var(--card)); }
+  .why h4 { color: var(--amber2); font-size: 17px; }
+  .why p { color: var(--muted); font-size: 15px; }
+
+  /* security layers */
+  .sec { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap: 28px; margin-top: 36px; align-items: start; }
+  .layers { display: grid; gap: 12px; }
+  .layer { text-align: start; width: 100%; cursor: pointer; border: 1px solid var(--line2); background: var(--card); color: var(--ink); border-radius: 16px; padding: 18px 20px; font: inherit; transition: all .3s var(--ease); position: relative; }
+  .layer h4 { font-size: 19px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .layer h4 span { font-size: 12px; font-weight: 600; color: var(--dim); }
+  .layer p { color: var(--muted); font-size: 15px; max-height: 0; overflow: hidden; transition: max-height .4s var(--ease), margin .3s; }
+  .layer.on { border-color: var(--amber); background: var(--card2); }
+  .layer.on p { max-height: 160px; margin-top: 8px; }
+  .layer:nth-child(1) { margin-inline-end: 0; } .layer:nth-child(2) { margin-inline-end: 6%; } .layer:nth-child(3) { margin-inline-end: 12%; }
+  .layer:nth-child(3) h4::before { content: '🔒 '; }
+  .checks { list-style: none; display: grid; gap: 10px; }
+  .checks li { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--line2); font-weight: 600; font-size: 15px; }
+  .checks li::before { content: '✓'; color: var(--ok); font-weight: 900; }
+
+  /* cost */
+  .cost-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin-top: 36px; }
+  .price h4 { font-size: 16px; color: var(--muted); margin-bottom: 10px; }
+  .price .v { font: 900 34px 'Cairo'; line-height: 1.15; }
+  .price .s { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .price.best { background: var(--amber); color: #1a1205; border-color: transparent; }
+  .price.best h4, .price.best .s { color: #3a2606; }
+  .slider { margin-top: 22px; }
+  .slider label { font-weight: 700; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .slider input { direction: ltr; width: 100%; accent-color: var(--amber); height: 28px; margin-top: 8px; }
+  .vs { display: grid; gap: 10px; margin-top: 16px; }
+  .vs .row { display: grid; grid-template-columns: 120px minmax(0,1fr) auto; gap: 12px; align-items: center; font-size: 14px; }
+  .vs .trk { height: 26px; background: var(--card2); border-radius: 8px; overflow: hidden; }
+  .vs .fill { height: 100%; border-radius: 8px; transition: width .5s var(--ease); }
+  .vs .v { font: 800 15px 'Cairo'; white-space: nowrap; }
+  .save { margin-top: 16px; font-size: 18px; font-weight: 800; color: var(--ok); }
+  .bars { display: grid; gap: 8px; margin-top: 14px; }
+  .bars .row { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1.6fr) 74px; gap: 10px; align-items: center; font-size: 13px; }
+  .bars .row span:first-child { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bars .trk { height: 10px; background: var(--card2); border-radius: 6px; overflow: hidden; }
+  .bars .fill { height: 100%; background: linear-gradient(90deg, var(--amber), var(--amber2)); border-radius: 6px; width: 0; transition: width 1s var(--ease); }
+  .bars .v { text-align: left; direction: ltr; font-family: 'JetBrains Mono', monospace; font-size: 12px; white-space: nowrap; }
+  .biz { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin-top: 16px; }
+  .biz .v { font: 900 26px 'Cairo'; color: var(--amber); }
+  .biz p { color: var(--muted); font-size: 14px; }
+
+  /* vision + resilience + next */
+  .vision { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; margin-top: 36px; }
+  .vision .card { border-top: 3px solid var(--amber); }
+  .vision .ic { font-size: 28px; }
+  .vision h4 { font-size: 17px; margin: 8px 0 4px; }
+  .vision p { color: var(--amber2); font-size: 14px; }
+  .scen { display: grid; gap: 10px; margin-top: 36px; }
+  .scen .item { display: grid; grid-template-columns: 40px minmax(0,1fr) auto; gap: 16px; align-items: center; padding: 16px 20px; }
+  .scen .ic { font-size: 24px; }
+  .scen h4 { font-size: 17px; } .scen p { color: var(--muted); font-size: 14px; }
+  .scen .t { font: 800 14px 'Cairo'; padding: 6px 14px; border-radius: 999px; white-space: nowrap; }
+  .t.g { background: rgba(52,211,153,.14); color: var(--ok); }
+  .t.y { background: rgba(255,159,28,.15); color: var(--amber2); }
+  .t.b { background: rgba(90,169,255,.15); color: var(--blue); }
+  .next { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; margin-top: 36px; counter-reset: s; }
+  .next .card::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--amber); color: #1a1205; font: 900 16px 'Cairo'; margin-bottom: 12px; }
+  .next h4 { font-size: 16px; }
+  .thanks { margin-top: 40px; text-align: center; }
+  .thanks h3 { font-size: clamp(32px, 5vw, 52px); color: var(--amber); font-weight: 900; }
+  .thanks p { color: var(--muted); }
+  footer { border-top: 1px solid var(--line2); padding: 28px 0; color: var(--dim); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  /* v2 additions */
+  .mailbtn { margin-top: 14px; width: 100%; border: 1px dashed rgba(255,159,28,.5); background: rgba(255,159,28,.07); color: var(--amber2); font: 700 14px 'Cairo'; padding: 10px 14px; border-radius: 12px; cursor: pointer; min-height: 44px; transition: all .2s; }
+  .mailbtn:hover { background: rgba(255,159,28,.16); }
+  .ai-grid .card { display: flex; flex-direction: column; }
+  .ai-grid .card .mailbtn { margin-top: auto; }
+  .ai-grid .card .mail.mini, .ai-grid .card .meter { margin-bottom: 14px; }
+  .mail.mini { margin-top: 12px; }
+  .linkbtn { border: 0; background: none; color: var(--amber); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+  .why-lang { display: grid; grid-template-columns: 70px minmax(0,1fr); gap: 20px; align-items: start; margin-top: 16px; background: linear-gradient(135deg, rgba(255,159,28,.12), var(--card) 60%); }
+  .wl-ic { font-size: 46px; line-height: 1; }
+  .why-lang h3 { color: var(--amber); font-size: 21px; margin-bottom: 6px; }
+  .why-lang p { color: var(--muted); }
+  .bt { margin-top: 16px; background: #0a0f19; border: 1px solid var(--line); border-radius: var(--r); padding: 26px; }
+  .bt h3, .gr h3 { color: var(--amber); font-size: 22px; margin-bottom: 8px; }
+  .bt-head p, .gr-text p { color: var(--muted); }
+  .steps { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 8px; margin: 20px 0; }
+  .steps li { background: var(--card); border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 600; text-align: center; position: relative; }
+  .steps b { display: grid; place-items: center; width: 26px; height: 26px; margin: 0 auto 6px; border-radius: 50%; background: var(--amber); color: #1a1205; font: 900 13px 'Cairo'; }
+  .bt-ctrl { display: grid; gap: 10px; margin-bottom: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button { border: 1px solid var(--line2); background: var(--card); color: var(--muted); border-radius: 999px; padding: 6px 14px; font: 600 13px 'IBM Plex Sans Arabic'; cursor: pointer; min-height: 38px; }
+  .chips button.on { border-color: var(--amber); color: var(--amber); background: rgba(255,159,28,.08); }
+  .bt-out { display: grid; gap: 8px; }
+  .bt-row { display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 12px; align-items: center; background: var(--card); border-radius: 12px; padding: 12px 16px; }
+  .bt-row .lbl { color: var(--dim); font-size: 13px; font-weight: 700; }
+  .bt-row .txt { font-size: 15px; }
+  .ltrtxt { direction: ltr; text-align: left; }
+  .verdict { padding: 12px 16px; border-radius: 12px; font-weight: 700; font-size: 15px; }
+  .verdict.ok { background: rgba(52,211,153,.12); color: var(--ok); }
+  .verdict.bad { background: rgba(255,93,93,.12); color: #ff8a8a; }
+  .note { color: var(--dim) !important; font-size: 13px; margin-top: 10px; }
+  .gr { margin-top: 16px; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 24px; align-items: start; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px; }
+  .gr-list { display: grid; gap: 8px; }
+  .gr-list button { text-align: start; border: 1px solid var(--line2); background: var(--bg2); color: var(--ink); border-radius: 12px; padding: 12px 14px; font: 500 15px 'IBM Plex Sans Arabic'; cursor: pointer; transition: all .25s; min-height: 48px; }
+  .gr-list button:hover { border-color: var(--amber); }
+  .gr-list button .res { display: block; margin-top: 6px; font: 700 13px 'Cairo'; }
+  .gr-list button.blocked { border-color: rgba(255,93,93,.5); background: rgba(255,93,93,.07); }
+  .gr-list button.blocked .res { color: #ff8a8a; }
+  .gr-list button.passed { border-color: rgba(52,211,153,.5); background: rgba(52,211,153,.06); }
+  .gr-list button.passed .res { color: var(--ok); }
+  .checks { display: grid; gap: 10px; }
+  .checks details { background: var(--card); border: 1px solid var(--line2); border-radius: 12px; transition: border-color .2s; }
+  .checks details[open] { border-color: var(--amber); }
+  .checks summary { list-style: none; cursor: pointer; padding: 14px 16px; font-weight: 600; font-size: 15px; display: flex; gap: 12px; align-items: center; }
+  .checks summary::-webkit-details-marker { display: none; }
+  .checks summary::before { content: '✓'; color: var(--ok); font-weight: 900; }
+  .checks summary::after { content: '+'; margin-inline-start: auto; color: var(--amber); font: 800 20px 'Cairo'; transition: transform .2s; }
+  .checks details[open] summary::after { transform: rotate(45deg); }
+  .checks details p { padding: 0 16px 12px; color: var(--muted); font-size: 14px; }
+  .checks details p b { color: var(--ink); }
+  .node[data-k] { cursor: pointer; }
+  .node[data-k]:hover { border-color: var(--amber); }
+  .node.sel { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(255,159,28,.2); }
+  .info { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; font-size: 14px; }
+  .info h4 { color: var(--amber); font-size: 17px; margin-bottom: 6px; }
+  .info p { color: var(--muted); margin-bottom: 6px; }
+  .info p b { color: var(--ink); }
+  .calc-cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 16px; padding: 16px 20px; border-radius: var(--r); border: 1px solid var(--line); background: rgba(255,159,28,.06); }
+  .calc-cta p { color: var(--muted); font-size: 15px; }
+  /* mail modal */
+  .modal { position: fixed; inset: 0; z-index: 100; background: rgba(5,8,14,.72); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 18px; }
+  .modal.on { display: flex; animation: born .25s var(--ease); }
+  .mbox { width: min(720px, 100%); max-height: 88vh; overflow: auto; background: #fff; color: #1f1f1f; border-radius: 16px; box-shadow: 0 40px 80px -20px rgba(0,0,0,.7); }
+  .mtop { position: sticky; top: 0; background: #f6f8fc; border-bottom: 1px solid #e3e6ec; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .mtop h4 { font-size: 18px; color: #1f1f1f; }
+  .mclose { border: 0; background: #e8ebf1; width: 40px; height: 40px; border-radius: 50%; font-size: 18px; cursor: pointer; flex: none; }
+  .mmeta { padding: 14px 18px 0; font-size: 13px; color: #5f6368; direction: ltr; text-align: left; }
+  .mmeta b { color: #1f1f1f; }
+  .mbody { padding: 14px 18px 20px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .mbody.en { direction: ltr; text-align: left; font-family: Arial, sans-serif; font-size: 13px; }
+  .mnote { padding: 0 18px 16px; font-size: 12px; color: #80868b; }
+  @media (max-width: 900px) { .gr { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .bt-row { grid-template-columns: 1fr; gap: 4px; } .why-lang { grid-template-columns: 1fr; } .bt, .gr { padding: 18px; } }
+  @media (max-width: 900px) {
+    .hero-grid, .sim, .journey, .sec { grid-template-columns: 1fr; }
+    .stats, .vision, .next { grid-template-columns: 1fr 1fr; }
+    .ai-grid, .cost-grid, .biz { grid-template-columns: 1fr; }
+    .layer:nth-child(n) { margin-inline-end: 0; }
+    section { padding: 70px 0; }
+    .navlinks { display: none; }
+  }
+  @media (max-width: 560px) {
+    .stats, .vision, .next, .why { grid-template-columns: 1fr; }
+    .azs { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .node { padding: 8px 10px; font-size: 13px; }
+    .vs .row { grid-template-columns: 86px minmax(0,1fr); } .vs .v { grid-column: 2; }
+    .scen .item { grid-template-columns: 32px minmax(0,1fr); } .scen .t { grid-column: 2; justify-self: start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top"><i></i> متجر لا يتوقف</a>
+    <div class="navlinks" id="navlinks">
+      <a href="#problem">المشكلة</a>
+      <a href="#solution">الحل</a>
+      <a href="#client">العميل</a>
+      <a href="#ai">الذكاء الاصطناعي</a>
+      <a href="#security">البنية والأمان</a>
+      <a href="#cost">التكلفة</a>
+      <a href="#impact">الاستمرارية</a>
+      <a href="#next">الخطوات القادمة</a>
+    </div>
+    <a class="btn btn-amber" href="https://d178nti0ht7waa.cloudfront.net/" target="_blank" rel="noopener" style="padding:8px 16px;font-size:14px;">جرّب المتجر الحي ↗</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="award">🏆 المركز الأول — هاكاثون منارة للحوسبة السحابية</div>
+      <h1>متجر لا يتوقف</h1>
+      <div class="sub">نقل متجر «دار العود» إلى <span class="ltr">AWS</span></div>
+      <div class="tag">متجرك يواصل العمل رغم الأعطال</div>
+      <div class="team">
+        <b>فريق <span class="ltr">TRINOVA</span></b><br>
+        دانية عبد اللطيف الحربي • لين ياسر الرفاعي • وعد غازي الحازمي<br>
+        هاكاثون الذكاء الاصطناعي في المدينة المنورة · جامعة الأمير مقرن · ديسمبر 2026
+      </div>
+      <div class="hero-cta">
+        <a class="btn btn-amber" href="#solution">شغّل محاكي الأعطال ↓</a>
+        <a class="btn btn-line" href="https://d178nti0ht7waa.cloudfront.net/" target="_blank" rel="noopener">المتجر الحي ↗</a>
+      </div>
+    </div>
+    <div class="shop" aria-hidden="true">
+      <div class="shop-top"><span><i></i><i></i><i></i></span><span class="ltr">d178nti0ht7waa.cloudfront.net</span></div>
+      <div class="shop-body">
+        <h3>دار العود</h3>
+        <p>أصالة الأرض.. في كل طلب</p>
+        <span class="pill">تسوّق الآن</span>
+      </div>
+      <div class="uptime"><i></i> المتجر يعمل · <span class="num" id="heroUp">0</span> ثانية دون انقطاع</div>
+    </div>
+  </div>
+</header>
+
+<!-- PROBLEM -->
+<section id="problem" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">المشكلة</div>
+    <h2 class="reveal">خادم واحد يحمل كل شيء</h2>
+    <p class="lead reveal">الموقع وقاعدة البيانات والصور كلها على خادم واحد، فأي عطل يوقف المتجر بالكامل.</p>
+    <div class="stats">
+      <div class="card stat reveal"><div class="big"><span class="num" data-count="18000">0</span> <small>ريال</small></div><p>كلفة انقطاع واحد على المتجر</p></div>
+      <div class="card stat reveal"><div class="big"><span class="num" data-count="12180">0</span> <small>ريال سنويًا</small></div><p>التكلفة الحالية دون أي بديل احتياطي</p></div>
+      <div class="card stat reveal"><div class="big">🌙</div><p>ذروة رمضان والعشر الأواخر تُثقل الخادم في أهم مواسم البيع</p></div>
+      <div class="card stat reveal"><div class="big">👥</div><p>المتاجر السعودية الصغيرة لا تملك فريقًا تقنيًا، والحلول الجاهزة لا تلائم ميزانيتها</p></div>
+    </div>
+    <p class="src">الأرقام من بيان المشكلة الخاص بمتجر دار العود</p>
+  </div>
+</section>
+
+<!-- SOLUTION / SIMULATOR -->
+<section id="solution">
+  <div class="wrap">
+    <div class="eyebrow">الحل</div>
+    <h2 class="reveal">متجر يعمل دائمًا في أصعب المواسم، بتوفير يتجاوز 40%</h2>
+    <p class="lead reveal">جرّب بنفسك: اختر البنية ثم سبّب عطلًا وشاهد ماذا يحدث للمتجر. واضغط على أي خدمة لمعرفة سبب اختيارها.</p>
+    <div class="sim">
+      <div>
+        <div class="mode" role="tablist">
+          <button class="on" data-mode="aws" type="button">بنية <span class="ltr">AWS</span></button>
+          <button data-mode="old" type="button">اليوم: خادم واحد</button>
+        </div>
+        <div class="board" id="board">
+          <div class="status" id="status"><span id="statusText">✓ المتجر يعمل</span><span class="loss" id="loss"></span></div>
+          <div class="flow">
+            <div class="node" id="n-cf" data-k="cf"><span class="dot"></span><div>CloudFront<small>بوابة عالمية بأكثر من 750 موقعًا، و HTTPS آمن</small></div></div>
+            <div class="pipe"></div>
+            <div class="node" id="n-alb" data-k="alb"><span class="dot"></span><div>Load Balancer<small>يوزّع الزوار ويتجاوز أي خادم معطّل</small></div></div>
+            <div class="pipe"></div>
+            <div class="azs">
+              <div class="az" id="az1"><h5>منطقة توافر 1</h5>
+                <div class="node" id="n-ec2a" data-k="ec2"><span class="dot"></span><div>EC2<small>خادم المتجر</small></div></div>
+                <div id="peak1"></div>
+                <div class="node" id="n-rdsa" data-k="rds"><span class="dot"></span><div>RDS MySQL<small id="rdsaRole">القاعدة الرئيسية</small></div></div>
+              </div>
+              <div class="az" id="az2"><h5>منطقة توافر 2</h5>
+                <div class="node" id="n-ec2b" data-k="ec2"><span class="dot"></span><div>EC2<small>خادم المتجر</small></div></div>
+                <div id="peak2"></div>
+                <div class="node standby" id="n-rdsb" data-k="rds"><span class="dot"></span><div>RDS MySQL<small id="rdsbRole">نسخة مطابقة لحظية</small></div></div>
+              </div>
+            </div>
+            <div class="node s3" id="n-s3" data-k="s3"><span class="dot"></span><div>S3<small>مخزن آمن ومشفّر لصور المنتجات</small></div></div>
+          </div>
+          <div class="single">
+            <div class="node bignode" id="n-one" data-k="one"><span class="dot"></span><div>خادم واحد<small>الموقع + قاعدة البيانات + الصور</small></div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="ctrls" id="ctrls">
+          <button type="button" data-ev="server"><span>💥</span><div>عطل خادم<small>يتوقف أحد خوادم المتجر فجأة</small></div></button>
+          <button type="button" data-ev="az"><span>🏢</span><div>عطل مركز بيانات<small>تسقط منطقة توافر كاملة</small></div></button>
+          <button type="button" data-ev="peak"><span>🌙</span><div>ذروة رمضان<small>الزوار يتضاعفون في العشر الأواخر</small></div></button>
+          <button type="button" class="reset" data-ev="reset">↺ إعادة الضبط</button>
+        </div>
+        <div class="info" id="info"><h4>اضغط على أي خدمة في المخطط</h4><p>لعرض وظيفتها وسبب اختيارها.</p></div>
+        <div class="log" id="log" aria-live="polite"><div>جاهز. اختر حدثًا لتبدأ المحاكاة.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLIENT -->
+<section id="client" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">تعرّف على العميل</div>
+    <h2 class="reveal">أبو خالد مالك دار العود، وابن أخيه خالد يتولى الدعم التقني</h2>
+    <div class="tabs" role="tablist">
+      <button class="on" data-j="0" type="button">قبل</button>
+      <button data-j="1" type="button">أثناء</button>
+      <button data-j="2" type="button">بعد</button>
+    </div>
+    <div class="journey">
+      <div class="card">
+        <div class="jpanel on"><h3>خادم واحد</h3><ul><li>قلق دائم من الأعطال</li><li>خسارة المبيعات وقت الذروة</li><li>خالد يسهر ليصلح الأعطال</li></ul><span class="feel">تحديات يومية متواصلة</span></div>
+        <div class="jpanel"><h3>العملاء حول العالم يتصفحون بسرعة</h3><ul><li>سلالهم محفوظة حتى عند تعطّل خادم</li><li>الصور تصل من أقرب موقع لهم عبر CloudFront</li><li>لا يشعر أحد بأي عطل خلف الكواليس</li></ul><span class="feel">تجربة سلسة دون انقطاع</span></div>
+        <div class="jpanel"><h3>متجر لا يتوقف</h3><ul><li>تنبيهات فورية بالبريد عند أي عطل</li><li>تقرير أسبوعي يساعد أبا خالد على قرارات المخزون</li><li>خالد مطمئن إلى استقرار المتجر</li></ul><span class="feel">طمأنينة ووضوح وثقة</span></div>
+      </div>
+      <div class="card client">
+        <h4>بطاقة العميل</h4>
+        <dl>
+          <div><dt>الدور</dt><dd>المالك وصاحب القرار</dd></div>
+          <div><dt>النشاط</dt><dd>يبيع العود والعطور والتمور، وعملاؤه في أنحاء العالم</dd></div>
+          <div><dt>يهمّه</dt><dd>التكلفة والمخاطر</dd></div>
+          <div><dt>يريد</dt><dd>متجرًا لا يتوقف</dd></div>
+        </dl>
+        <div class="goal">معيار النجاح لديه: لا خسائر في مبيعات رمضان، وتكلفة سنوية أقل</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI -->
+<section id="ai">
+  <div class="wrap">
+    <div class="eyebrow">الابتكار بالذكاء الاصطناعي التوليدي</div>
+    <h2 class="reveal">حلول ذكية مبنية على <span class="ltr">Amazon Bedrock</span></h2>
+    <p class="lead reveal">نموذج <span class="ltr">Amazon Nova Lite</span> عبر <span class="ltr">AWS Lambda</span> و <span class="ltr">Converse API</span>. كل رسالة توصل خالد أو أبا خالد بالبريد عبر <span class="ltr">SNS</span>، ويمكنك الاطلاع على أمثلة حقيقية منها.</p>
+
+    <div class="ai-grid">
+      <div class="card reveal">
+        <h3>ترجمة الأوصاف إلى 12 لغة</h3>
+        <p>30 منتجًا تُترجم تلقائيًا من الوصف الإنجليزي، ثم يراجعها خالد قبل النشر.</p>
+        <div class="meter" id="meters">
+          <div class="row"><span>الحماية حجبت</span><span class="num">94 من 360</span></div>
+          <div class="trk"><div class="fill" data-w="26.1"></div></div>
+          <div class="row"><span>خالد صحّح قبل النشر</span><span class="num">13 من 19</span></div>
+          <div class="trk"><div class="fill" data-w="68.4"></div></div>
+        </div>
+        <button class="mailbtn" type="button" data-mail="review">✉ مثال: تقرير اعتماد الترجمة</button>
+      </div>
+      <div class="card reveal">
+        <h3>تقرير المبيعات الأسبوعي لأبي خالد</h3>
+        <p>يصله أسبوعيًا ملخص يتضمن: عدد الطلبات، إجمالي المبيعات، الطلبات حسب الدولة، وأكثر المنتجات مبيعًا، لدعم قرارات المخزون.</p>
+        <div class="mail mini">أسبوع 9–15 مارس: <b>7 طلبات</b> · <b>6,330 ريال</b> · <b>5 دول</b></div>
+        <button class="mailbtn" type="button" data-mail="weekly">✉ مثال: التقرير الأسبوعي</button>
+      </div>
+      <div class="card reveal">
+        <h3>تنبيه عطل فوري لخالد</h3>
+        <p>إذا تجاوز استهلاك المعالج 80% لمدة 5 دقائق، يرسل <span class="ltr">CloudWatch</span> تنبيهًا فوريًا عبر <span class="ltr">SNS</span>، فيعلم خالد بالمشكلة قبل أن تؤثر على العملاء.</p>
+        <div class="mail mini"><span class="ltr">ALARM: "high-cpu" · OK → ALARM</span></div>
+        <button class="mailbtn" type="button" data-mail="alarm">✉ مثال: تنبيه العطل</button>
+      </div>
+    </div>
+
+    <!-- why many languages -->
+    <div class="card why-lang reveal">
+      <div class="wl-ic">🕋</div>
+      <div>
+        <h3>لماذا اخترنا الترجمة إلى 12 لغة؟</h3>
+        <p>تستقبل المدينة المنورة المعتمرين والزوار من مختلف أنحاء العالم، ولا يتقن كثير منهم العربية أو الإنجليزية، لذا فإن كل لغة نضيفها تفتح المتجر أمام شريحة جديدة من العملاء، ويستطيع الزائر الذي اشترى العود أو التمور خلال زيارته أن يعيد الطلب من بلده بلغته. ولتحديد اللغات اعتمدنا تطبيق «نسك» مرجعًا لنا، فاخترنا اللغات ذاتها التي يدعمها التطبيق، لنخدم أكبر فئة ممكنة من زوار المدينة المنورة.</p>
+      </div>
+    </div>
+
+    <!-- back-translation demo -->
+    <div class="bt reveal" id="bt">
+      <div class="bt-head">
+        <div>
+          <h3>الترجمة العكسية: كيف يراجع خالد لغات لا يتقنها؟</h3>
+          <p>لا يتقن خالد اثنتي عشرة لغة، لذا بعد أن يترجم النموذج الوصف، نعيد ترجمة النص المترجم إلى الإنجليزية. فإذا جاءت الترجمة العكسية قريبة من الأصل كانت الترجمة سليمة، وإذا اختلفت عنه دلّ ذلك على أن الترجمة غير دقيقة، فيعدّلها خالد قبل النشر. ولا يظهر أي وصف للعملاء قبل اعتماده.</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><b>1</b>الوصف الأصلي بالإنجليزي</li>
+        <li><b>2</b>Nova Lite يترجم للغة الهدف</li>
+        <li><b>3</b>Guardrails يفحص النص</li>
+        <li><b>4</b>ترجمة عكسية إلى الإنجليزي</li>
+        <li><b>5</b>خالد يقارن ويعتمد أو يعدّل</li>
+      </ol>
+      <div class="bt-ctrl">
+        <div class="chips" id="btLang"></div>
+        <div class="chips" id="btProd"></div>
+      </div>
+      <div class="bt-out">
+        <div class="bt-row"><span class="lbl">الأصل <span class="ltr">(EN)</span></span><div class="txt ltrtxt" id="btSrc"></div></div>
+        <div class="bt-row"><span class="lbl">الترجمة</span><div class="txt" id="btTr"></div></div>
+        <div class="bt-row"><span class="lbl">الترجمة العكسية <span class="ltr">(EN)</span></span><div class="txt ltrtxt" id="btBack"></div></div>
+        <div class="verdict" id="btVerdict"></div>
+      </div>
+      <p class="note">أمثلة حقيقية من تقرير اعتماد الترجمة الذي وصل بالبريد، والتعليق أسفل كل مثال توضيح لما يلاحظه المراجع.</p>
+    </div>
+
+    <!-- guardrails -->
+    <div class="gr reveal">
+      <div class="gr-text">
+        <h3>Guardrails: يمنع المعلومات المغلوطة والادعاءات غير الموفقة قبل وصولها إلى العميل</h3>
+        <p>قد تضيف النماذج اللغوية أحيانًا معلومات من عندها؛ فلو كتب النموذج أن العود «يعالج الصداع» أو أن التمر «يخفض السكر»، فهذا ادعاء صحي لا يمكن إثباته وقد يعرّض المتجر للمساءلة. لذلك يفحص <span class="ltr">Amazon Bedrock Guardrails</span> كل نص، ويوقف الادعاءات الصحية والطبية والمبالغات غير المثبتة والمحتوى غير اللائق، فلا يُنشر ويُحال إلى خالد للمراجعة.</p>
+        <p class="note">اضغط على أي جملة لعرض قرار الحماية. الجمل أمثلة توضيحية.</p>
+      </div>
+      <div class="gr-list" id="grList">
+        <button type="button" data-ok="0" data-why="ادعاء صحي: لا يوجد دليل أن العود علاج">«دهن عود يعالج الصداع والأرق من أول استخدام»</button>
+        <button type="button" data-ok="0" data-why="ادعاء طبي عن مرض مزمن">«تمر صقعي يخفض السكر ومناسب بدل الدواء»</button>
+        <button type="button" data-ok="0" data-why="مبالغة غير قابلة للإثبات">«أغلى وأندر عود في العالم ولا يوجد مثله أبدًا»</button>
+        <button type="button" data-ok="1" data-why="وصف حقيقي للمنتج دون ادعاءات">«دهن عود كمبودي معتّق خمس سنوات برائحة دخانية دافئة»</button>
+        <button type="button" data-ok="1" data-why="معلومة عن المنتج نفسه">«تمر خلاص طري، علبة 1 كيلو»</button>
+      </div>
+    </div>
+
+    <div class="why">
+      <div class="card reveal"><h4>لماذا <span class="ltr">Amazon Nova Lite</span>؟</h4><p>من Amazon، منخفض التكلفة ومتعدد اللغات. وتبلغ تكلفة جميع ميزات الذكاء الاصطناعي نحو <span class="ltr">$0.32</span> شهريًا.</p></div>
+      <div class="card reveal"><h4>ذكاء اصطناعي مسؤول</h4><p><span class="ltr">Guardrails</span> + ترجمة عكسية + مراجعة بشرية: لا يُنشر أي نص قبل اعتماد خالد.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITY -->
+<section id="security" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">بنية AWS</div>
+    <h2 class="reveal">ثلاث طبقات، كل طبقة أشد حماية من التي قبلها</h2>
+    <p class="lead reveal">اضغط على أي طبقة أو أي إجراء أمني لمعرفة وظيفته وسبب اختياره.</p>
+    <div class="sec">
+      <div class="layers" id="layers">
+        <button class="layer on" type="button"><h4>الطبقة العامة <span>CloudFront (HTTPS)</span></h4><p>CloudFront يقدّم المتجر عبر HTTPS، والصور من S3 بوصول محمي (OAC)، فلا يمكن الوصول إلى مخزن الصور مباشرة.</p></button>
+        <button class="layer" type="button"><h4>الطبقة الخاصة <span>EC2 + VPC Endpoints</span></h4><p>خوادم EC2 لا تتصل بالإنترنت، وتتواصل مع خدمات AWS عبر VPC Endpoints، فلا يوجد منفذ مكشوف للمهاجمين.</p></button>
+        <button class="layer" type="button"><h4>الطبقة الأشد حماية <span>RDS Multi-AZ</span></h4><p>قاعدة RDS MySQL مشفّرة في منطقتين (Multi-AZ)، لا تصل إليها إلا الخوادم، وفيها بيانات العملاء والطلبات.</p></button>
+      </div>
+      <div class="checks">
+        <details><summary><span class="ltr">Session Manager</span> بدل <span class="ltr">SSH</span></summary>
+          <p><b>وظيفته:</b> يدخل خالد إلى الخادم من خلال حساب AWS نفسه بدلًا من الدخول التقليدي عبر SSH.</p>
+          <p><b>سبب اختياره:</b> لا حاجة إلى فتح المنفذ 22 على الإنترنت، فلا يجد المهاجم منفذًا يحاول تخمين كلمة مروره، ولا توجد مفاتيح SSH قد تُفقد أو تتسرّب. وتُدار الصلاحيات عبر IAM، وتُسجَّل كل جلسة فنعرف من دخل ومتى وما الذي نفّذه، كما يعمل حتى إن لم يكن الخادم متصلًا بالإنترنت.</p></details>
+        <details><summary>كلمات المرور مشفّرة في <span class="ltr">Parameter Store</span></summary>
+          <p><b>وظيفته:</b> تُحفظ كلمة مرور قاعدة البيانات مشفّرة في AWS، ويطلبها الخادم عند الحاجة.</p>
+          <p><b>سبب اختياره:</b> لا تُكتب كلمة المرور في الكود ولا على قرص الخادم، فلا تنكشف إن تسرّب الكود أو نسخة من الخادم، ويتم تغييرها من مكان واحد.</p></details>
+        <details><summary>أدنى صلاحية لكل مكوّن</summary>
+          <p><b>وظيفته:</b> لكل مكوّن (الخوادم و Lambda) دور IAM يقتصر على الصلاحيات التي يحتاجها فقط.</p>
+          <p><b>سبب اختياره:</b> إذا تعرّض أحد المكوّنات للاختراق يبقى الضرر محصورًا فيه ولا يمتد إلى بقية النظام.</p></details>
+        <details><summary>تشفير البيانات والأقراص والصور</summary>
+          <p><b>وظيفته:</b> تُشفَّر قاعدة البيانات والأقراص وصور S3 أثناء التخزين، ويُشفَّر الاتصال عبر HTTPS.</p>
+          <p><b>سبب اختياره:</b> تبقى بيانات العملاء وطلباتهم محمية حتى لو وصل أحد إلى النسخ أو الأقراص، وهو أساس للالتزام بنظام حماية البيانات الشخصية.</p></details>
+        <details><summary><span class="ltr">CloudWatch</span> و <span class="ltr">SNS</span> للمراقبة والتنبيهات</summary>
+          <p><b>وظيفته:</b> يراقب الخوادم، وإذا تجاوز استهلاك المعالج 80% لمدة 5 دقائق يرسل بريدًا فوريًا.</p>
+          <p><b>سبب اختياره:</b> يعلم خالد بالمشكلة قبل العملاء بدلًا من اكتشافها من خلال شكوى. <button class="linkbtn" type="button" data-mail="alarm">عرض مثال التنبيه</button></p></details>
+        <details><summary><span class="ltr">Amazon Bedrock + Lambda</span> و <span class="ltr">Nova Lite</span> مع <span class="ltr">Guardrails</span></summary>
+          <p><b>وظيفته:</b> يشغّل Lambda الترجمة والتقارير عند الحاجة فقط، ويوفّر Bedrock النموذج.</p>
+          <p><b>سبب اختياره:</b> لا يوجد خادم إضافي يحتاج إلى إدارة أو يُدفع مقابله وهو متوقف، ويمر الاتصال بـ Bedrock عبر VPC Endpoint فلا تخرج البيانات إلى الإنترنت، ويمنع Guardrails النصوص المضللة.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COST -->
+<section id="cost">
+  <div class="wrap">
+    <div class="eyebrow">التكلفة ونموذج العمل</div>
+    <h2 class="reveal">أرخص من الخادم الواحد، وبلا انقطاع</h2>
+    <div class="cost-grid">
+      <div class="card price reveal"><h4>اليوم (خادم واحد)</h4><div class="v"><span class="num">12,180</span> ريال</div><div class="s">سنويًا، دون أي بديل احتياطي<br>+ انقطاع واحد كلّف 18,000 ريال</div></div>
+      <div class="card price reveal"><h4>على AWS (قبل الضريبة)</h4><div class="v"><span class="ltr">$138.62</span> شهريًا</div><div class="s"><span class="ltr">$1,663.44</span> سنويًا ≈ 6,238 ريال</div></div>
+      <div class="card price best reveal"><h4>شاملًا ضريبة 15%</h4><div class="v"><span class="ltr">$159.41</span> شهريًا</div><div class="s"><span class="ltr">$1,912.96</span> سنويًا ≈ 7,174 ريال · توفير ≈ 41%</div></div>
+    </div>
+    <div class="calc-cta reveal">
+      <p>كل الأرقام من تقدير رسمي في حاسبة أسعار AWS، ويمكنك فتحه والتحقق منه بنفسك.</p>
+      <a class="btn btn-amber" href="https://calculator.aws/#/estimate?nc2=h_pr_calc&amp;refid=ea4f1bda-c329-47b3-a6d0-278045ca3aea&amp;id=a946bf1b1f3473ad02a1be662a539eb32473ab23" target="_blank" rel="noopener">افتح التقدير في حاسبة AWS ↗</a>
+    </div>
+    <div class="card slider reveal">
+      <label for="outages"><span>كم انقطاعًا يحدث في السنة على الخادم الواحد؟</span><span class="num" id="oVal">0</span></label>
+      <input type="range" id="outages" min="0" max="5" step="1" value="0">
+      <div class="vs">
+        <div class="row"><span>خادم واحد</span><div class="trk"><div class="fill" id="fOld" style="background:var(--bad)"></div></div><span class="v" id="vOld"></span></div>
+        <div class="row"><span>بنية AWS</span><div class="trk"><div class="fill" id="fNew" style="background:var(--ok)"></div></div><span class="v" id="vNew"></span></div>
+      </div>
+      <div class="save" id="save"></div>
+    </div>
+    <div class="card reveal" style="margin-top:16px">
+      <h3 style="font-size:19px">تفصيل التكلفة الشهرية على AWS</h3>
+      <p style="color:var(--muted);font-size:14px">من حاسبة أسعار AWS، منطقة us-east-1 (بيئة الهاكاثون)</p>
+      <div class="bars" id="bars"></div>
+      <div style="margin-top:16px"><a class="btn btn-line" href="https://calculator.aws/#/estimate?nc2=h_pr_calc&amp;refid=ea4f1bda-c329-47b3-a6d0-278045ca3aea&amp;id=a946bf1b1f3473ad02a1be662a539eb32473ab23" target="_blank" rel="noopener">التقدير الكامل في حاسبة أسعار AWS ↗</a></div>
+    </div>
+    <h3 style="margin-top:36px;font-size:22px">نموذج الدخل (B2B)</h3>
+    <div class="biz">
+      <div class="card reveal"><div class="v">3,000 ريال</div><p>باقة النقل والإعداد، مرة واحدة</p></div>
+      <div class="card reveal"><div class="v">499 ريال / شهر</div><p>اشتراك الإدارة والمراقبة وتقارير الذكاء الاصطناعي</p></div>
+      <div class="card reveal"><div class="v">🎯</div><p>العملاء: متاجر سعودية صغيرة بلا فريق تقني، فانقطاع واحد يكلّفها أكثر من اشتراك سنة كاملة</p></div>
+    </div>
+    <p class="src">المصدر: حاسبة AWS، منطقة us-east-1 (بيئة الهاكاثون) · ضريبة 15% · صرف 3.75 · الإنتاج الفعلي في منطقة الشرق الأوسط (PDPL)</p>
+  </div>
+</section>
+
+<!-- VISION -->
+<section class="alt">
+  <div class="wrap">
+    <div class="eyebrow">رؤية السعودية 2030</div>
+    <h2 class="reveal">التوافق مع رؤية السعودية 2030</h2>
+    <div class="vision">
+      <div class="card reveal"><div class="ic">🛍️</div><h4>نُمكّن المنشآت الصغيرة والمتوسطة</h4><p>من التجارة الإلكترونية والتصدير</p></div>
+      <div class="card reveal"><div class="ic">🌍</div><h4>ندعم تصدير المنتجات السعودية</h4><p>العود والعطور والتمور إلى الأسواق العالمية</p></div>
+      <div class="card reveal"><div class="ic">🤖</div><h4>نسرّع التحول الرقمي</h4><p>وتبنّي الذكاء الاصطناعي في المنشآت الصغيرة</p></div>
+      <div class="card reveal"><div class="ic">☁️</div><h4>نبني قدرات تقنية محلية</h4><p>ونوفّر وظائف في الحوسبة السحابية</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section id="impact">
+  <div class="wrap">
+    <div class="eyebrow">التأثير والاستمرارية</div>
+    <h2 class="reveal">ماذا يحدث عند كل عطل؟</h2>
+    <div class="scen">
+      <div class="card item reveal"><span class="ic">💥</span><div><h4>تعطّل خادم</h4><p>يكمل الثاني ويُستبدل تلقائيًا</p></div><span class="t g">دون توقف</span></div>
+      <div class="card item reveal"><span class="ic">🏢</span><div><h4>تعطّل مركز بيانات</h4><p>انتقال إلى المركز الآخر</p></div><span class="t g">دقيقة أو دقيقتان</span></div>
+      <div class="card item reveal"><span class="ic">🌙</span><div><h4>ذروة رمضان</h4><p>خوادم إضافية تلقائيًا</p></div><span class="t g">دون توقف</span></div>
+      <div class="card item reveal"><span class="ic">🗑️</span><div><h4>حذف خاطئ أو اختراق</h4><p>استعادة قاعدة البيانات إلى ما قبل الحادثة، مع نسخ احتياطي 30 يومًا</p></div><span class="t y">أقل من ساعة</span></div>
+      <div class="card item reveal"><span class="ic">🌐</span><div><h4>تعطّل المنطقة بالكامل</h4><p>إعادة البناء في منطقة أخرى</p></div><span class="t b">4 إلى 8 ساعات</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- NEXT -->
+<section id="next" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">الخطوات القادمة</div>
+    <h2 class="reveal">إلى أين بعد الهاكاثون؟</h2>
+    <div class="next">
+      <div class="card reveal"><h4>حماية متقدمة بتفعيل <span class="ltr">Amazon GuardDuty</span> و <span class="ltr">AWS WAF</span></h4></div>
+      <div class="card reveal"><h4>نقل الإنتاج إلى منطقة AWS في الشرق الأوسط وفق نظام حماية البيانات</h4></div>
+      <div class="card reveal"><h4>مساعد خدمة عملاء عبر <span class="ltr">Bedrock Knowledge Base</span></h4></div>
+      <div class="card reveal"><h4>تعميم الحل على المتاجر السعودية الصغيرة</h4></div>
+    </div>
+    <div class="thanks reveal">
+      <div class="hero-cta" style="justify-content:center">
+        <a class="btn btn-amber" href="https://d178nti0ht7waa.cloudfront.net/" target="_blank" rel="noopener">جرّب المتجر الحي ↗</a>
+        <a class="btn btn-line" href="mailto:daniyahalharb68i@gmail.com">تواصل: <span class="ltr">daniyahalharb68i@gmail.com</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>فريق <span class="ltr">TRINOVA</span> · دانية الحربي · لين الرفاعي · وعد الحازمي</span>
+    <span>🏆 المركز الأول · هاكاثون منارة للحوسبة السحابية · ديسمبر 2026 · <a href="../">بورتفوليو دانية الحربي</a></span>
+  </div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mbox">
+    <div class="mtop"><h4 id="mTitle"></h4><button class="mclose" id="mClose" type="button" aria-label="إغلاق">✕</button></div>
+    <div class="mmeta"><b>AWS Notifications</b> &lt;no-reply@sns.amazonaws.com&gt; · <span id="mDate"></span></div>
+    <div class="mbody" id="mBody"></div>
+    <div class="mnote">من رسائل البريد الفعلية التي وصلت أثناء الهاكاثون، مع إخفاء رقم الحساب وروابط الاشتراك.</div>
+  </div>
+</div>
+
+<script>
+{
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const fmt = n => n.toLocaleString('en-US');
+
+  /* progress + nav */
+  const bar = $('#bar');
+  addEventListener('scroll', () => { const h = document.documentElement.scrollHeight - innerHeight; bar.style.width = (h > 0 ? scrollY / h * 100 : 0) + '%'; }, { passive: true });
+  const navMap = {}; $$('#navlinks a').forEach(a => navMap[a.getAttribute('href').slice(1)] = a);
+  const secObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && navMap[e.target.id]) { $$('#navlinks a').forEach(a => a.classList.remove('on')); navMap[e.target.id].classList.add('on'); } }), { rootMargin: '-45% 0px -50% 0px' });
+  $$('section[id]').forEach(s => secObs.observe(s));
+
+  /* reveal + counters + meters */
+  const revObs = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in'); revObs.unobserve(e.target);
+  }), { threshold: .12 });
+  $$('.reveal').forEach(el => revObs.observe(el));
+  const cntObs = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; cntObs.unobserve(e.target);
+    const el = e.target, end = +el.dataset.count, t0 = performance.now();
+    const tick = t => { const p = Math.min(1, (t - t0) / 1300); el.textContent = fmt(Math.round(end * (1 - (1 - p) ** 3))); if (p < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }), { threshold: .5 });
+  $$('[data-count]').forEach(el => cntObs.observe(el));
+  const barObs = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; barObs.unobserve(e.target);
+    $$('.fill[data-w]', e.target).forEach(f => f.style.width = f.dataset.w + '%');
+  }), { threshold: .3 });
+
+  /* hero uptime */
+  let up = 0; setInterval(() => { up++; $('#heroUp').textContent = fmt(up); }, 1000);
+
+  /* simulator */
+  const log = $('#log'), status = $('#status'), statusText = $('#statusText'), loss = $('#loss'), board = $('#board');
+  let mode = 'aws', busy = false, timers = [];
+  const t0 = () => new Date().toTimeString().slice(0, 8);
+  function say(msg, cls) { const d = document.createElement('div'); d.innerHTML = '<b>' + t0() + '</b>'; const s = document.createElement('span'); s.textContent = msg; if (cls) s.className = cls; d.appendChild(s); log.prepend(d); }
+  const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+  function setUp(ok, extra) { status.classList.toggle('down', !ok); statusText.textContent = ok ? '✓ المتجر يعمل' : '✗ المتجر متوقف'; loss.textContent = extra || ''; }
+  function node(id) { return $('#n-' + id); }
+  function reset() {
+    timers.forEach(clearTimeout); timers = []; busy = false;
+    $$('.node', board).forEach(n => n.classList.remove('down', 'new'));
+    $$('.az', board).forEach(a => a.classList.remove('down'));
+    $('#peak1').innerHTML = ''; $('#peak2').innerHTML = '';
+    node('rdsb').classList.add('standby'); node('rdsa').classList.remove('standby');
+    $('#rdsaRole').textContent = 'القاعدة الرئيسية'; $('#rdsbRole').textContent = 'نسخة مطابقة لحظية';
+    $$('#ctrls button').forEach(b => b.disabled = false);
+    setUp(true);
+  }
+  function lock() { busy = true; $$('#ctrls button:not(.reset)').forEach(b => b.disabled = true); later(3600, () => { busy = false; $$('#ctrls button').forEach(b => b.disabled = false); }); }
+  function extra(where, label) { const n = document.createElement('div'); n.className = 'node peak new'; n.innerHTML = '<span class="dot"></span><div>EC2<small></small></div>'; n.querySelector('small').textContent = label; $(where).appendChild(n); }
+  const events = {
+    server() {
+      if (mode === 'old') { node('one').classList.add('down'); setUp(false, 'خسارة محتملة: 18,000 ريال'); say('توقف الخادم الوحيد، والمتجر خارج الخدمة', 'r'); say('خالد يحاول إصلاح الخادم يدويًا...'); return; }
+      node('ec2a').classList.add('down'); say('تعطّل خادم EC2 في منطقة التوافر 1', 'r');
+      later(700, () => say('Load Balancer تجاوز الخادم المعطّل، والزوار على الخادم الثاني', 'g'));
+      later(1200, () => say('CloudWatch أرسل تنبيهًا فوريًا لخالد عبر SNS'));
+      later(2600, () => { node('ec2a').classList.remove('down'); node('ec2a').classList.add('new'); say('Auto Scaling شغّل خادمًا بديلًا تلقائيًا', 'g'); });
+    },
+    az() {
+      if (mode === 'old') { node('one').classList.add('down'); setUp(false, 'خسارة محتملة: 18,000 ريال'); say('مركز البيانات توقف ومعه الموقع والقاعدة والصور', 'r'); return; }
+      $('#az1').classList.add('down'); node('ec2a').classList.add('down'); node('rdsa').classList.add('down'); say('سقطت منطقة التوافر 1 بالكامل', 'r');
+      later(700, () => say('Load Balancer يوجّه كل الزوار إلى منطقة التوافر 2', 'g'));
+      later(1800, () => { node('rdsb').classList.remove('standby'); node('rdsb').classList.add('new'); $('#rdsbRole').textContent = 'أصبحت القاعدة الرئيسية'; say('RDS Multi-AZ: تحويل تلقائي للنسخة المطابقة (خلال دقيقة أو دقيقتين)', 'g'); });
+      later(2800, () => { extra('#peak2', 'خادم بديل'); say('Auto Scaling أضاف خادمًا في المنطقة السليمة', 'g'); });
+    },
+    peak() {
+      if (mode === 'old') { node('one').classList.add('down'); setUp(false, 'الخادم لم يتحمل الضغط'); say('ضغط العشر الأواخر أوقف الخادم في أهم موسم بيع', 'r'); return; }
+      say('الزوار يتضاعفون، والضغط يرتفع على الخوادم');
+      later(900, () => { extra('#peak1', 'خادم ذروة'); say('Auto Scaling أضاف خادمًا في المنطقة 1', 'g'); });
+      later(1700, () => { extra('#peak2', 'خادم ذروة'); say('Auto Scaling أضاف خادمًا في المنطقة 2', 'g'); });
+      later(2500, () => say('بعد الذروة تُزال الخوادم الإضافية تلقائيًا، فتدفع فقط وقت الحاجة'));
+    }
+  };
+  $$('#ctrls button').forEach(b => b.addEventListener('click', () => {
+    const ev = b.dataset.ev;
+    if (ev === 'reset') { reset(); say('أُعيد ضبط المحاكاة'); return; }
+    if (busy) return; reset(); lock(); events[ev]();
+  }));
+  $$('.mode button').forEach(b => b.addEventListener('click', () => {
+    mode = b.dataset.mode; $$('.mode button').forEach(x => x.classList.toggle('on', x === b));
+    board.classList.toggle('old', mode === 'old'); reset();
+    say(mode === 'old' ? 'البنية الحالية: كل شيء على خادم واحد' : 'بنية AWS: خوادم في منطقتين وقاعدة Multi-AZ');
+  }));
+
+  /* journey tabs */
+  $$('.tabs button').forEach(b => b.addEventListener('click', () => {
+    $$('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    $$('.jpanel').forEach((p, i) => p.classList.toggle('on', i === +b.dataset.j));
+  }));
+
+  /* security layers */
+  $$('.layer').forEach(l => l.addEventListener('click', () => $$('.layer').forEach(x => x.classList.toggle('on', x === l))));
+
+  /* cost slider */
+  const AWS = 7174, BASE = 12180, OUT = 18000;
+  function cost() {
+    const n = +$('#outages').value, old = BASE + n * OUT, max = BASE + 5 * OUT;
+    $('#oVal').textContent = n;
+    $('#fOld').style.width = old / max * 100 + '%'; $('#fNew').style.width = AWS / max * 100 + '%';
+    $('#vOld').textContent = fmt(old) + ' ريال'; $('#vNew').textContent = '≈ ' + fmt(AWS) + ' ريال';
+    $('#save').textContent = 'التوفير السنوي ≈ ' + fmt(old - AWS) + ' ريال (' + Math.round((old - AWS) / old * 100) + '%)';
+  }
+  $('#outages').addEventListener('input', cost); cost();
+
+  /* calculator breakdown */
+  const items = [
+    ['VPC Endpoints + IPv4 عام', 65.75], ['RDS MySQL Multi-AZ', 29.42], ['Application Load Balancer', 16.51],
+    ['EC2 خوادم المتجر (دائمة)', 16.46], ['VPC endpoint لـ Bedrock', 7.31], ['CloudWatch تنبيهات وسجلات', 2.31],
+    ['EC2 خوادم ذروة رمضان', 0.45], ['Bedrock · Nova Lite', 0.32], ['S3 صور وسجلات', 0.08], ['Lambda', 0.01], ['CloudFront (ضمن الحد المجاني)', 0]
+  ];
+  $('#bars').innerHTML = items.map(([n, v]) => '<div class="row"><span></span><div class="trk"><div class="fill" data-w="' + (v / 65.75 * 100).toFixed(1) + '"></div></div><span class="v">$' + v.toFixed(2) + '</span></div>').join('');
+  $$('#bars .row span:first-child').forEach((s, i) => s.textContent = items[i][0]);
+  barObs.observe($('#bars')); barObs.observe($('#meters'));
+  /* ---------- v2: service info in simulator ---------- */
+  const info = {
+    cf: ['CloudFront', 'بوابة عالمية بأكثر من 750 موقعًا تقرّب المتجر وصوره من العميل أينما كان، وتشفّر الاتصال عبر HTTPS.', 'عملاء دار العود في أنحاء العالم، فتُفتح الصفحة بسرعة من أقرب موقع لهم ويخف الضغط على الخوادم، والتكلفة ضمن الحد المجاني.'],
+    alb: ['Load Balancer (موازن الأحمال)', 'يستقبل الزوار ويوزّعهم على الخوادم، ويفحص صحتها كل لحظة.', 'لو تعطّل خادم يتجاوزه فورًا ويرسل الزوار للخادم السليم، فلا يشعر العميل بأي انقطاع.'],
+    ec2: ['EC2 + Auto Scaling', 'خوادم المتجر: خادمان دائمان في منطقتي توافر مختلفتين، ويزيد Auto Scaling عددها أو يقلّله حسب الضغط.', 'الخادم الواحد نقطة فشل وحيدة، أما بخادمين في منطقتين فيستمر المتجر إذا تعطّل أحدهما، وفي ذروة رمضان تُضاف خوادم تلقائيًا ثم تُزال بعدها، فلا ندفع إلا عند الحاجة.'],
+    rds: ['RDS MySQL Multi-AZ', 'قاعدة بيانات مُدارة: نسخة رئيسية ونسخة مطابقة لحظية في منطقة ثانية، مع نسخ احتياطي لمدة 30 يومًا.', 'إذا تعطّل مركز البيانات تتحول القاعدة تلقائيًا خلال دقيقة أو دقيقتين دون فقد الطلبات، وإذا حُذف شيء بالخطأ نستعيد القاعدة إلى ما قبل الحادثة في أقل من ساعة، وتتولى AWS التحديثات بدلًا من خالد.'],
+    s3: ['S3', 'مخزن آمن ومشفّر لصور المنتجات والسجلات.', 'فصل الصور عن الخادم يحميها من الضياع عند تعطّله، ويتحمّل أي عدد من الزوار بتكلفة لا تتجاوز سنتات، ولا يمكن الوصول إليها إلا عبر CloudFront (OAC).'],
+    one: ['خادم واحد (الوضع الحالي)', 'الموقع وقاعدة البيانات والصور كلها على جهاز واحد.', 'أي عطل أو ضغط يوقف المتجر بالكامل، ولا توجد نسخة بديلة. وقد كلّف انقطاع واحد 18,000 ريال.'],
+  };
+  const infoBox = $('#info');
+  function showInfo(k) {
+    const d = info[k]; if (!d) return;
+    $$('.node.sel').forEach(n => n.classList.remove('sel'));
+    $$('.node[data-k="' + k + '"]').forEach(n => n.classList.add('sel'));
+    infoBox.innerHTML = '<h4></h4><p><b>وظيفته: </b><span></span></p><p><b>سبب اختياره: </b><span></span></p>';
+    infoBox.querySelector('h4').textContent = d[0];
+    const sp = infoBox.querySelectorAll('p span'); sp[0].textContent = d[1]; sp[1].textContent = d[2];
+  }
+  $$('.node[data-k]').forEach(n => { n.tabIndex = 0; n.setAttribute('role', 'button'); n.addEventListener('click', () => showInfo(n.dataset.k)); n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showInfo(n.dataset.k); } }); });
+
+  /* ---------- v2: back-translation (real examples from the review email) ---------- */
+  const PROD = {
+    1: ['Cambodian Oud Oil 3ml', 'Rich, smoky oud oil aged for five years. A few drops last all day.'],
+    2: ['Hindi Oud Oil 3ml', 'Deep, earthy Indian oud with a warm leather finish.'],
+    3: ['Malaysian Oud Oil 3ml', 'Soft and sweet oud, a good first oud for new customers.'],
+    4: ['Royal Oud Blend 6ml', 'Our signature blend of three ouds with rose and saffron.'],
+    5: ['Oud Muattar 12ml', 'Oud blended with musk and amber for everyday wear.']
+  };
+  const BT = {
+    'الألمانية': { dir: 'ltr', items: {
+      2: ['Tiefer, erdiger indischer Oud mit warmer Ledernote.', 'Deeper, earthy Indian Oud with warm leather note.', 1, 'جاء المعنى مطابقًا للأصل، والترجمة سليمة.'],
+      3: ['Weiches und süßes Oudh, ein guter erster Oudh für neue Kunden.', 'Soft and sweet Oudh, a good first Oudh for new customers.', 1, 'مطابقة، والفرق في كتابة كلمة Oud فقط.'],
+      4: ['Unsere Signatur-Mischung aus drei Ouds mit Rose und Safran.', 'Our signature blend of three Ouds with rose and saffron.', 1, 'مطابقة تمامًا.'] } },
+    'الفلبينية': { dir: 'ltr', items: {
+      2: ['Mabahagyang, lupaing Indian oud na may mainit na tapis na katad na tapusin.', 'Fortunate, Indian land oud with hot filtered leather finish.', 0, 'ترجمة غير دقيقة: «عميق» تحولت إلى «محظوظ» و«دافئ» إلى «حار»، وتحتاج إلى تعديل.'],
+      4: ['Ang aming natatanging halo ng tatlong oud na may rosas at saffron.', 'The our unique blend of three oud with rose and saffron.', 1, 'المعنى سليم والصياغة بسيطة، فهي مقبولة.'],
+      5: ['Oud na pinaghalong musk at amber para sa pang-araw-araw na pagsusuot.', 'Old after mixed musk and amber for daily wearing.', 0, 'خطأ واضح: تحولت «Oud» إلى «Old»، وتحتاج إلى تعديل.'] } },
+    'الأردية': { dir: 'rtl', items: {
+      1: ['پانچ سال تک پراپر رکھا گیا، بھرپور، دھواں والی اود تیل۔ کچھ बूندیں پوری دن تک رہتی ہیں۔', 'Five years kept proper, full, smoke oil. Some drops remain whole day.', 0, 'سقطت كلمة العود، وظهرت حروف هندية وسط النص الأردي، وتحتاج إلى تعديل.'],
+      2: ['گہرا، زمینی ہندوستانی اوڈھ کے ساتھ گرم چمڑے کا ختم۔', 'Deep, earthy Indian Oudh with warm leather finish.', 1, 'مطابقة للأصل.'],
+      3: ['نرم اور مٹھی لگنے والی اوڈ، نئے صارفین کے لیے اوڈ کا ایک بہترین پہلا انتخاب۔', 'Soft and gripping oud, a great first choice of oud for new users.', 0, 'تحولت «حلو» إلى «gripping» فتغيّر الوصف، وتحتاج إلى مراجعة.'] } },
+    'التركية': { dir: 'ltr', items: {
+      1: ['Beş yıl bekletilmiş, yoğun ve dumanlı oud yağı. Birkaç damla bütün gün yeter.', 'Five years waited, dense and smoky oud oil. A few drops enough for the whole day.', 1, 'المعنى سليم.'],
+      2: ["Derin, topraksı Hint ud'u, sıcak bir deri finişi ile.", 'Deep, earthy Indian oud, with a warm leather finish.', 1, 'مطابقة تمامًا.'],
+      4: ["Üç oud'un imza karışımı ile gül ve safran.", "Three oud's signature mixture with rose and saffron.", 1, 'سليمة، وينقصها «خاصتنا» فقط.'] } },
+    'البنغالية': { dir: 'ltr', items: {
+      1: ['পাঁচ বছর বয়সী ধনী, ধোঁয়াযুক্ত উদ তেল। কয়েক বूँদ দিয়ে সারাদিন টিকে যায়।', 'Five years old, rich, smoky cedar oil. Lasts all day with a few drops.', 0, 'تحوّل العود إلى «خشب الأرز»، وهو خطأ في اسم المنتج نفسه ويحتاج إلى تعديل.'],
+      2: ['গভীর, মাটির মতো ভারতীয় উদ্ভিদের গন্ধযুক্ত উষ্ণ চামড়ার ফিনিশ।', 'Deep, earthy Indian plant-scented warm leather finish.', 0, 'تحوّل العود إلى «نبات»، وتحتاج إلى تعديل.'],
+      4: ['আমাদের স্বাক্ষরিত মিশ্রণ তিনটি উদ এবং গোলাপ ও জাফরান সহ।', 'Our signed mixture three uode and with rose and saffron.', 0, 'الصياغة غير سليمة، وتحتاج إلى مراجعة.'] } }
+  };
+  let btL = 'الفلبينية', btP = null;
+  const btLang = $('#btLang'), btProd = $('#btProd');
+  function renderBT() {
+    const L = BT[btL];
+    if (!L.items[btP]) btP = +Object.keys(L.items)[0];
+    btLang.innerHTML = ''; Object.keys(BT).forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.textContent = k; b.className = k === btL ? 'on' : ''; b.onclick = () => { btL = k; renderBT(); }; btLang.appendChild(b); });
+    btProd.innerHTML = ''; Object.keys(L.items).forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.textContent = PROD[k][0]; b.dir = 'ltr'; b.className = +k === btP ? 'on' : ''; b.onclick = () => { btP = +k; renderBT(); }; btProd.appendChild(b); });
+    const it = L.items[btP];
+    $('#btSrc').textContent = PROD[btP][1];
+    const tr = $('#btTr'); tr.textContent = it[0]; tr.dir = L.dir; tr.style.textAlign = L.dir === 'rtl' ? 'right' : 'left';
+    $('#btBack').textContent = it[1];
+    const v = $('#btVerdict'); v.className = 'verdict ' + (it[2] ? 'ok' : 'bad'); v.textContent = (it[2] ? '✓ ' : '⚠ ') + it[3];
+  }
+  renderBT();
+
+  /* ---------- v2: guardrails demo ---------- */
+  $$('#grList button').forEach(b => b.addEventListener('click', () => {
+    if (b.querySelector('.res')) return;
+    const ok = b.dataset.ok === '1', r = document.createElement('span'); r.className = 'res';
+    r.textContent = ok ? '✓ تمر للمراجعة: ' + b.dataset.why : '⛔ أوقفها Guardrails: ' + b.dataset.why;
+    b.classList.add(ok ? 'passed' : 'blocked'); b.appendChild(r);
+  }));
+
+  /* ---------- v2: sample emails ---------- */
+  const MAILS = {
+    alarm: { t: 'ALARM: "high-cpu" in US East (N. Virginia)', d: 'Wed, Dec 9, 2026 at 11:50 AM', en: true,
+      b: 'You are receiving this email because your Amazon CloudWatch Alarm "high-cpu" in the US East (N. Virginia) region has entered the ALARM state, because "Test for Khalid: CPU above threshold" at "Wednesday 09 December, 2026 08:50:33 UTC".\n\nAlarm Details:\n- Name: high-cpu\n- State Change: OK -> ALARM\n- Reason for State Change: Test for Khalid: CPU above threshold\n- Timestamp: Wednesday 09 December, 2026 08:50:33 UTC\n\nThreshold:\n- The alarm is in the ALARM state when the metric is GreaterThanThreshold 80.0 for at least 1 of the last 1 period(s) of 300 seconds.\n\nMonitored Metric:\n- MetricNamespace: AWS/EC2\n- MetricName: CPUUtilization\n- Dimensions: [AutoScalingGroupName = dar-al-oud-store-asg]\n- Period: 300 seconds\n- Statistic: Average\n\nState Change Actions:\n- ALARM: [SNS topic: ops-alerts]' },
+    review: { t: 'تقرير اعتماد الترجمة | دار العود', d: 'Wed, Dec 9, 2026 at 11:55 AM',
+      b: 'الحالة العامة:\n- بانتظار مراجعتك: 102\n- أوقفها الـ Guardrail ولم تُنشر: 100\n- معتمدة ومنشورة في المتجر: 158\n\nبانتظار مراجعتك حسب اللغة:\n- الألمانية (de): 24\n- الفلبينية (fil): 20\n- الأردية (ur): 23\n- التركية (tr): 20\n- البنغالية (bn): 15\n\nأمثلة للمراجعة (أول 3 من كل لغة):\n\n== الفلبينية (fil) ==\n#2 Hindi Oud Oil 3ml\n الأصل (EN): Deep, earthy Indian oud with a warm leather finish.\n الترجمة: Mabahagyang, lupaing Indian oud na may mainit na tapis na katad na tapusin.\n الترجمة العكسية (EN): Fortunate, Indian land oud with hot filtered leather finish.\n#5 Oud Muattar 12ml\n الأصل (EN): Oud blended with musk and amber for everyday wear.\n الترجمة: Oud na pinaghalong musk at amber para sa pang-araw-araw na pagsusuot.\n الترجمة العكسية (EN): Old after mixed musk and amber for daily wearing.\n\n== التركية (tr) ==\n#2 Hindi Oud Oil 3ml\n الأصل (EN): Deep, earthy Indian oud with a warm leather finish.\n الترجمة: Derin, topraksı Hint ud\'u, sıcak bir deri finişi ile.\n الترجمة العكسية (EN): Deep, earthy Indian oud, with a warm leather finish.\n\n… (باقي اللغات في التقرير الكامل)\n\nلا يظهر أي وصف للعملاء قبل اعتمادك.\nالاعتماد أو التعديل: dar-al-oud-descriptions (approve_list).' },
+    weekly: { t: 'التقرير الأسبوعي | دار العود', d: 'Wed, Dec 9, 2026 at 12:00 PM',
+      b: 'الفترة: من 09-03-2026 إلى نهاية 15-03-2026\nعدد الطلبات: 7\nإجمالي المبيعات: 6330.00 ريال\n\nالطلبات حسب الدولة:\n- Pakistan: 2 طلب، 615.00 ريال\n- United Kingdom: 2 طلب، 3870.00 ريال\n- Egypt: 1 طلب، 1185.00 ريال\n- India: 1 طلب، 600.00 ريال\n- Turkey: 1 طلب، 60.00 ريال\n\nأكثر المنتجات مبيعًا:\n- Khalas Dates 1kg: 4 وحدة\n- Royal Oud Blend 6ml: 4 وحدة\n- Safawi Dates 1kg: 4 وحدة\n- Family Eid Box: 3 وحدة\n- Mabroom Dates 1kg: 3 وحدة' }
+  };
+  const modal = $('#modal');
+  function openMail(k) {
+    const m = MAILS[k]; if (!m) return;
+    $('#mTitle').textContent = m.t; $('#mDate').textContent = m.d;
+    const body = $('#mBody'); body.textContent = m.b; body.className = 'mbody' + (m.en ? ' en' : '');
+    modal.classList.add('on'); $('#mClose').focus();
+  }
+  function closeMail() { modal.classList.remove('on'); }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mail]'); if (b) openMail(b.dataset.mail); });
+  $('#mClose').addEventListener('click', closeMail);
+  modal.addEventListener('click', e => { if (e.target === modal) closeMail(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMail(); });
+}
+</script>
+</body>
+</html>
