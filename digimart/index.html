@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DigiMart risk report</title>
+<meta name="claude:search" content="A bilingual Arabic and English interactive website for a security risk assessment of DigiMart, an online store for digital products. Visitors drag likelihood and impact on a live risk map, reweight asset criteria, pick controls against a budget, scrub a disaster recovery timeline and take a short quiz. It uses navy, cream, steel blue and red with a shield and padlock logo.">
+<link rel="icon" href="digimart-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+/* palette from Daniah: #669bbc #003049 #fdf0d5 #c1121f #780000
+   VOICE everyday-bold: a student risk report made into a playful, hands-on product site
+   IDEA a security control room for a shop: live map, dials and switches you can move
+   PICTURE the risk map with draggable what-if sliders, threats as tokens that move between zones
+   COLOUR navy #003049 hero, cream #fdf0d5 bands, red #c1121f for high risk, maroon #780000 footer, steel blue #669bbc for safe / done
+   TYPE Rubik 800 / 400 for both Arabic and Latin
+   LAYOUT raspberry hero: title + live figures across the top, map + control panel beneath; tool sections in rounded panels below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#001a28);--ink:light-dark(#003049,#fdf0d5);--mut:light-dark(#3d5a6c,#a9c1cf);--r:#c1121f;--r2:light-dark(#c1121f,#ef5560);--rose:light-dark(#fdf0d5,#06283b);--mid:light-dark(#b3cddd,#2c5a75);--hi:light-dark(#e58a90,#780000);--low:light-dark(#fffaf0,#0b2433);--ok:#669bbc;--mar:light-dark(#780000,#ef5560);--line:light-dark(#ecdfc4,#173a4f);--card:light-dark(#fff,#022233)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,system-ui,sans-serif;overflow-x:clip}
+html[lang=ar] .e,html[lang=en] .a{display:none}
+h1,h2,h3{line-height:1.15;margin:0 0 .45em;text-wrap:balance;font-weight:800}
+h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:18px;font-weight:700}
+p{margin:0 0 1em;max-width:70ch}
+a{color:var(--r2)}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;padding:10px max(5vw,16px);max-width:1340px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;color:var(--ink);text-decoration:none;flex:none}
+.brand img{height:40px;width:auto}
+nav.scroll{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:8px 11px;border-radius:999px;font-size:14px}
+nav.scroll a:hover,nav.scroll a.on{background:var(--rose);color:var(--r2)}
+.lang{flex:none;min-height:42px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font:500 15px Rubik,sans-serif;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.hero{background:#003049;color:#fdf0d5}
+.hero p{color:#fdf0d5}
+.hero .map p.note{color:var(--mut)}
+.hero .figs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.htop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end;margin-bottom:24px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+.fg{background:#ffffff14;border-radius:16px;padding:12px 14px}
+.fg b{display:block;font-weight:800;font-size:clamp(20px,3vw,32px);white-space:nowrap}
+.fg>span{display:block;font-size:14px}
+.hero .fg>span,.hero .fg>span span{color:#fdf0d5}
+.hero .fg:first-child{background:#c1121f}
+.map{background:var(--card);color:var(--ink);border-radius:24px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;box-shadow:0 18px 40px -24px #000a}
+.fig{position:relative;min-height:400px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg{direction:ltr}
+svg text{paint-order:stroke;stroke:var(--card);stroke-width:4px;fill:var(--ink);font:13px Rubik,sans-serif}
+svg .dot{cursor:pointer}
+@media(prefers-reduced-motion:no-preference){svg .dot{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}}
+.det{font-size:15px}
+.det h3{margin-bottom:6px;font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 14px Rubik,sans-serif;cursor:pointer}
+.chip:hover{border-color:var(--r2)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lv{display:inline-block;padding:2px 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.lv.H{background:var(--r);color:#fff}.lv.M{background:var(--mid);color:var(--ink)}.lv.L{background:var(--low);border:1px solid var(--line)}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0}
+dl.kv dt{color:var(--mut)}dl.kv dd{margin:0;font-weight:500}
+.sl{display:grid;gap:4px;margin:10px 0}
+.sl label{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}.sl label b{color:var(--ink)}
+input[type=range]{width:100%;height:30px;accent-color:var(--r);cursor:pointer}
+.ghost{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);font:500 14px Rubik,sans-serif;cursor:pointer}
+.note{font-size:13px;color:var(--mut)}
+.alt{background:var(--rose)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+ul.dots{padding-inline-start:1.2em;margin:0}ul.dots li{margin-bottom:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:500}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center}th button:hover{color:var(--r2)}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sb{display:flex;align-items:center;gap:8px;min-width:130px}.sb i{display:block;height:12px;border-radius:6px;background:var(--r2);transition:width .4s}.sb b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;margin:2px;padding:2px 9px;border-radius:8px;background:var(--rose);font-size:13px;white-space:nowrap}
+.alt .tag{background:var(--card)}
+.wgrid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
+.arow{display:grid;grid-template-columns:2.6em minmax(0,13em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.arow .bar2{height:14px;border-radius:7px;background:var(--r2);transition:width .4s}
+.arow .rk{font-weight:800;color:var(--mar)}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.crow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.crow input{width:22px;height:22px;accent-color:var(--r)}
+.crow small{display:block;color:var(--mut);font-size:13px}
+.crow .bars i{display:block;height:10px;border-radius:5px;margin:3px 0}.bars .l{background:var(--r2)}.bars .c{background:var(--ok)}
+.crow.off{opacity:.45}
+.sum{position:sticky;top:90px}
+.big{font-weight:800;font-size:clamp(28px,3.4vw,40px);white-space:nowrap;line-height:1.1}
+.meter{height:14px;border-radius:7px;background:var(--low);border:1px solid var(--line);overflow:hidden;margin:8px 0}.meter i{display:block;height:100%;background:var(--ok);transition:width .4s}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:6px 0 10px}.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-inline-end:6px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.stepper{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ph{all:unset;box-sizing:border-box;cursor:pointer;border-radius:20px;padding:18px;background:var(--card);border:1.5px solid var(--line);display:block}
+.ph h3{color:var(--mut);font-size:15px;display:flex;gap:8px;align-items:center}
+.ph h3 i{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--low);font-style:normal;font-size:14px;color:var(--ink)}
+.ph.on{border-color:var(--r2);box-shadow:0 0 0 3px var(--rose)}.ph.on h3{color:var(--r2)}.ph.on h3 i{background:var(--r);color:#fff}
+.ph p{margin:0}
+.clock{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}
+.sys{display:grid;gap:8px}
+.sy{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.st{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.st.d{background:var(--r);color:#fff}.st.u{background:var(--ok);color:#fff}
+.phase{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:14px 0}
+.phase div{padding:10px 8px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.phase div.on{background:var(--ink);color:var(--bg)}
+.phase small{display:block;color:inherit;opacity:.7;font-size:13px}
+.quiz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.q .opts{display:grid;gap:8px;margin-top:10px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
+.opt:hover{border-color:var(--r2)}.opt.y{background:var(--ok);border-color:var(--ok);color:#fff}.opt.n{background:var(--rose);border-color:var(--r2)}
+ol.refs{direction:ltr;text-align:left}ol.refs li{margin-bottom:8px;overflow-wrap:anywhere}
+footer{background:#780000;color:#fdf0d5}footer p{color:inherit;opacity:.8}
+@media(max-width:960px){.htop,.two,.wgrid,.plan,.clock,.quiz{grid-template-columns:minmax(0,1fr)}.sum{position:static}.phase{grid-template-columns:repeat(auto-fit,minmax(8em,1fr))}}
+@media(max-width:700px){.map{grid-template-columns:minmax(0,1fr)}.stepper{grid-template-columns:minmax(0,1fr)}nav.scroll{display:none}.fig{min-height:320px}.arow{grid-template-columns:2.2em minmax(0,1fr) 3.2em}.arow .bar2w{grid-column:2/-1;grid-row:2}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0}.stack td::before{content:attr(data-l);color:var(--mut)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const h=c.closest('table').rows[0].cells[i];c.dataset.l=h?h.innerText.trim():''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="bar">
+<a class="brand" href="#top"><img src="digimart-mark.png" alt="" width="48" height="40"><span>Digi<span style="color:#c1121f">Mart</span></span></a>
+<nav class="scroll" aria-label="Sections" id="nav">
+<a href="#top"><span class="e">Risk map</span><span class="a">خريطة المخاطر</span></a>
+<a href="#assets"><span class="e">Assets</span><span class="a">الأصول</span></a>
+<a href="#threats"><span class="e">Threats</span><span class="a">التهديدات</span></a>
+<a href="#controls"><span class="e">Control planner</span><span class="a">مخطط الضوابط</span></a>
+<a href="#irp"><span class="e">Response</span><span class="a">الاستجابة</span></a>
+<a href="#drp"><span class="e">Recovery</span><span class="a">التعافي</span></a>
+<a href="#quiz"><span class="e">Quiz</span><span class="a">اختبر نفسك</span></a>
+</nav>
+<button class="lang" id="lang" type="button"><span class="e">العربية</span><span class="a">English</span></button>
+</div></header>
+
+<section class="band hero" id="top"><div class="in">
+<div class="htop">
+<div>
+<h1><span class="e">DigiMart can cut its biggest risks for a fraction of what they cost each year</span><span class="a">تستطيع DigiMart تقليل أكبر مخاطرها بجزء بسيط مما تكلّفها سنوياً</span></h1>
+<p><span class="e">A security risk assessment of an online store for digital products, built on NIST SP 800-30 with the OWASP risk rating method and ISO/IEC 27005. Pick a threat, then drag its sliders to see how the risk level changes.</span><span class="a">تقييم للمخاطر الأمنية لمتجر إلكتروني للمنتجات الرقمية، مبني على إطار NIST SP 800-30 ومنهجية OWASP ومعيار ISO/IEC 27005. اختر تهديداً ثم حرّك المؤشرات لترى كيف يتغير مستوى الخطر.</span></p>
+</div>
+<div class="figs" id="figs"></div>
+</div>
+<div class="map">
+<div class="fig" id="mapfig"><svg id="mapsvg" role="img" aria-label="Risk map"></svg></div>
+<div class="det" id="det" aria-live="polite"></div>
+<div class="chips" id="chips"></div>
+</div>
+</div></section>
+
+<section class="band" id="about"><div class="in two">
+<div>
+<h2><span class="e">A fully online business that lives on cloud, payments and customer data</span><span class="a">نشاط إلكتروني بالكامل يعتمد على السحابة والدفع وبيانات العملاء</span></h2>
+<p><span class="e">DigiMart sells templates, design kits (PSD, AI), Excel tools and video tutorials. Customers pay online and download instantly, so any breach of its cloud servers, payment flow or customer database hits revenue and trust at once.</span><span class="a">تبيع DigiMart قوالب جاهزة وحزم تصميم (PSD وAI) وأدوات Excel ودروساً مرئية. يدفع العميل إلكترونياً ويحمّل المنتج فوراً، لذلك أي اختراق للخوادم السحابية أو عملية الدفع أو قاعدة بيانات العملاء يضرب الإيرادات والثقة معاً.</span></p>
+<p><span class="e">The assessment identifies assets, ranks threats, maps vulnerabilities, scores each risk, chooses controls by cost, and closes with incident response, disaster recovery and business continuity plans.</span><span class="a">يحدد التقييم الأصول، ويرتّب التهديدات، ويربطها بالثغرات، ويحسب مستوى كل خطر، ويختار الضوابط حسب التكلفة، ثم يختم بخطط الاستجابة للحوادث والتعافي من الكوارث واستمرارية الأعمال.</span></p>
+</div>
+<div class="panel"><div style="background:#fdf0d5;border-radius:14px;padding:12px;margin-bottom:14px;text-align:center"><img src="digimart-logo.png" alt="DigiMart · Risk Management Dashboard" style="width:min(280px,80%);height:auto"></div><dl class="kv" id="biz"></dl></div>
+</div></section>
+
+<section class="band alt" id="assets"><div class="in">
+<h2><span class="e">The store platform, product files and customer data matter most</span><span class="a">منصة المتجر وملفات المنتجات وبيانات العملاء هي الأهم</span></h2>
+<div class="wgrid">
+<div class="panel">
+<h3><span class="e">Change the weights</span><span class="a">غيّر الأوزان</span></h3>
+<p class="note"><span class="e">The report uses 30 / 20 / 20 / 30. Move a slider and the ranking updates.</span><span class="a">التقرير يستخدم 30 / 20 / 20 / 30. حرّك أي مؤشر وسيتغير الترتيب مباشرة.</span></p>
+<div id="wsl"></div>
+<button class="ghost" type="button" id="wreset"><span class="e">Back to report weights</span><span class="a">رجوع لأوزان التقرير</span></button>
+</div>
+<div class="panel" id="arank"></div>
+</div>
+<details style="margin-top:20px"><summary style="cursor:pointer;font-weight:500"><span class="e">Full asset table with SLE, ARO and ALE</span><span class="a">جدول الأصول الكامل مع SLE وARO وALE</span></summary>
+<p class="note" style="margin-top:10px"><span class="e">Expected annual loss (ALE) = single loss (SLE) × yearly occurrences (ARO), in SAR.</span><span class="a">الخسارة السنوية المتوقعة (ALE) = خسارة الحادثة الواحدة (SLE) × عدد مرات الحدوث سنوياً (ARO)، بالريال.</span></p>
+<div class="scroll"><table class="stack" id="atab"></table></div></details>
+</div></section>
+
+<section class="band" id="threats"><div class="in">
+<h2><span class="e">Data breach and ransomware lead nine threats</span><span class="a">اختراق البيانات وبرامج الفدية في مقدمة تسعة تهديدات</span></h2>
+<p><span class="e">Priority = likelihood 40% + impact 20% + recovery cost 20% + prevention cost 20%. Risk score = likelihood × impact: High ≥ 0.70, Medium 0.40–0.69, Low &lt; 0.40. Click a column heading to sort.</span><span class="a">الأولوية = الاحتمالية 40% + الأثر 20% + تكلفة التعافي 20% + تكلفة الوقاية 20%. درجة الخطر = الاحتمالية × الأثر: مرتفع ≥ 0.70، متوسط 0.40–0.69، منخفض &lt; 0.40. اضغط على عنوان أي عمود للترتيب.</span></p>
+<div class="scroll"><table class="stack" id="ttab"></table></div>
+<div class="two" style="margin-top:28px">
+<div><h3><span class="e">Vulnerabilities</span><span class="a">الثغرات</span></h3><div class="scroll"><table class="stack" id="vtab"></table></div></div>
+<div><h3><span class="e">Threat · vulnerability · asset (TVA)</span><span class="a">مصفوفة التهديد · الثغرة · الأصل (TVA)</span></h3><p class="note"><span class="e">Hover or tap a vulnerability to highlight the threats it enables.</span><span class="a">مرّر أو اضغط على ثغرة لإبراز التهديدات المرتبطة بها.</span></p><div class="scroll"><table class="stack" id="tva"></table></div></div>
+</div>
+</div></section>
+
+<section class="band alt" id="controls"><div class="in">
+<h2><span class="e">27,500 SAR of controls against 149,000 SAR of expected yearly loss</span><span class="a">ضوابط بتكلفة 27,500 ريال مقابل خسائر سنوية متوقعة قدرها 149,000 ريال</span></h2>
+<p><span class="e">Switch controls on and off to build your own security plan.</span><span class="a">فعّل الضوابط أو ألغها لتبني خطتك الأمنية بنفسك.</span></p>
+<div class="plan">
+<div class="panel">
+<div class="legend"><span><i style="background:var(--r2)"></i><span class="e">Expected annual loss</span><span class="a">الخسارة السنوية المتوقعة</span></span><span><i style="background:var(--ok)"></i><span class="e">Control cost</span><span class="a">تكلفة الضابط</span></span></div>
+<div id="crow"></div>
+</div>
+<div class="panel sum" id="csum" aria-live="polite"></div>
+</div>
+<div class="panel" style="margin-top:20px"><h3><span class="e">How a strategy is chosen (control cost is High at 30,000 SAR or more)</span><span class="a">كيف تُختار الاستراتيجية (تكلفة الضابط مرتفعة إذا بلغت 30,000 ريال فأكثر)</span></h3><ul class="dots" id="rules"></ul>
+<p class="note" style="margin:10px 0 0"><span class="e">All amounts in SAR. Loss covered assumes each control fully addresses its threat, so it is an upper bound.</span><span class="a">جميع المبالغ بالريال. الخسارة المغطاة تفترض أن كل ضابط يعالج تهديده بالكامل، فهي حد أعلى.</span></p></div>
+</div></section>
+
+<section class="band" id="irp"><div class="in">
+<h2><span class="e">Every threat has a plan for before, during and after</span><span class="a">لكل تهديد خطة لما قبل الحادثة وأثناءها وبعدها</span></h2>
+<div class="tabs" id="itabs" role="tablist"></div>
+<div class="stepper" id="ipan"></div>
+<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" type="button" id="play"><span class="e">▶ Play the response</span><span class="a">▶ شغّل الاستجابة</span></button></div>
+</div></section>
+
+<section class="band alt" id="drp"><div class="in">
+<h2><span class="e">Critical systems back within 4 hours, with at most 24 hours of data lost</span><span class="a">عودة الأنظمة الحرجة خلال 4 ساعات، مع فقدان بيانات لا يتجاوز 24 ساعة</span></h2>
+<div class="figs" id="rfig" style="margin-bottom:22px"></div>
+<div class="panel">
+<h3><span class="e">Move the clock: hours since a major incident</span><span class="a">حرّك الساعة: الساعات منذ وقوع حادثة كبرى</span></h3>
+<div class="sl"><label for="hrs"><span><span class="e">Hours</span><span class="a">الساعات</span></span><b id="hv">0</b></label><input type="range" id="hrs" min="0" max="30" step="0.5" value="0"></div>
+<div class="phase" id="phase"></div>
+<div class="clock"><div><p id="pnote" style="font-size:17px"></p></div><div class="sys" id="sys"></div></div>
+<p class="note" style="margin:10px 0 0"><span class="e">Example timeline built from the plan's RTO targets.</span><span class="a">خط زمني توضيحي مبني على أهداف زمن الاستعادة في الخطة.</span></p>
+</div>
+<div class="two" style="margin-top:20px">
+<div class="panel"><h3><span class="e">Recovery scope and testing</span><span class="a">نطاق التعافي والاختبار</span></h3><ul class="dots" id="drpl"></ul></div>
+<div class="panel"><h3><span class="e">Business continuity: plan B for everything</span><span class="a">استمرارية الأعمال: خطة بديلة لكل شيء</span></h3><ul class="dots" id="bcpl"></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="quiz"><div class="in">
+<h2><span class="e">Test yourself</span><span class="a">اختبر نفسك</span> <span class="lv L" id="score" style="vertical-align:middle;font-size:15px"></span></h2>
+<div class="quiz" id="qz"></div>
+</div></section>
+
+<section class="band alt" id="end"><div class="in two">
+<div><h2><span class="e">Conclusion</span><span class="a">الخلاصة</span></h2>
+<p><span class="e">Following NIST SP 800-30, DigiMart's most valuable assets and the threats and vulnerabilities that affect them were identified, and the level of each risk was measured using qualitative and hybrid scoring together with SLE and ALE estimates. Combining the methods gave a more consistent ranking than any one method alone.</span><span class="a">وفق إطار NIST SP 800-30 تم تحديد أهم أصول DigiMart والتهديدات والثغرات التي تمسها، وتم قياس مستوى كل خطر بالتقييم النوعي والهجين مع تقديرات SLE وALE. وقد أعطى الجمع بين الطرق ترتيباً أكثر اتساقاً من الاعتماد على طريقة واحدة.</span></p>
+<p><span class="e">Most risks trace back to three weaknesses: access control (passwords and MFA), staff awareness, and system configuration. The proposed controls cost about 27,500 SAR a year against roughly 149,000 SAR of expected annual loss, and the response, recovery and continuity plans keep the store running and customer trust intact during an incident.</span><span class="a">ترجع معظم المخاطر إلى ثلاث نقاط ضعف: التحكم بالوصول (كلمات المرور والتحقق المتعدد)، ووعي الموظفين، وإعدادات الأنظمة. الضوابط المقترحة تكلّف نحو 27,500 ريال سنوياً مقابل خسائر متوقعة تقارب 149,000 ريال، وخطط الاستجابة والتعافي والاستمرارية تُبقي المتجر يعمل وتحافظ على ثقة العملاء أثناء أي حادثة.</span></p></div>
+<div id="refs"><h2><span class="e">References</span><span class="a">المراجع</span></h2><ol class="refs" id="rl"></ol></div>
+</div></section>
+
+
+<script>
+{
+const T=(e,a)=>`<span class="e">${e}</span><span class="a">${a}</span>`;
+const L=()=>document.documentElement.lang;
+const sar=n=>n.toLocaleString('en-US');
+const lvN={H:['High','مرتفع'],M:['Medium','متوسط'],L:['Low','منخفض']};
+const lvl=s=>s>=.695?'H':s>=.395?'M':'L';
+const strat={Mitigate:['Mitigate','تخفيف'],Transfer:['Transfer','نقل'],Avoid:['Avoid','تجنّب'],Accept:['Accept','قبول']};
+const assets=[
+['A3','E-commerce platform','منصة التجارة الإلكترونية','Software','برمجيات',[1,.9,1,1],14000,2],
+['A6','Digital products repository','مستودع المنتجات الرقمية','Data','بيانات',[.9,1,.9,1],9000,2],
+['A5','Customer information','بيانات العملاء','Data','بيانات',[1,.8,1,.9],14400,3],
+['A2','Hosting servers (cloud)','خوادم الاستضافة السحابية','Hardware','عتاد',[.8,1,.9,.9],11200,2],
+['A4','Payment gateway (e.g. PayTabs)','بوابة الدفع (مثل PayTabs)','Software','برمجيات',[.9,.9,.9,.8],8400,2],
+['A1','Employee laptops','أجهزة الموظفين المحمولة','Hardware','عتاد',[.6,.9,.7,.7],5000,1],
+['A7','Customers','العملاء','People','أشخاص',[.7,.6,.8,.6],3200,1],
+['A8','Employees','الموظفون','People','أشخاص',[.7,.6,.7,.6],3600,1],
+['A9','Privacy policy','سياسة الخصوصية','Policy','سياسات',[.5,.3,.8,.6],1500,1],
+['A10','Refund and license policy','سياسة الاسترجاع والترخيص','Policy','سياسات',[.4,.3,.7,.5],800,1]];
+const aw=[.3,.2,.2,.3],tw=[.4,.2,.2,.2];
+const ws=(c,w)=>Math.round(c.reduce((s,v,i)=>s+v*w[i],0)*100);
+
+// id, en, ar, desc en, desc ar, prio criteria, L, I, ALE, strategy, control en, control ar, cost, vulns, assets, irp[[en,ar]x3]
+const th=[
+['T1','Data breach','اختراق البيانات','Unauthorized access to customer or product data','وصول غير مصرّح به إلى بيانات العملاء أو المنتجات',[1,1,.9,.8],.9,.9,43200,'Mitigate','Data encryption, MFA and strict access control','تشفير البيانات والتحقق متعدد العوامل وتحكم صارم بالوصول',6000,['V1','V3','V4'],['A5'],
+[['Enforce MFA, encrypt sensitive data, monitor access logs','تفعيل التحقق متعدد العوامل، تشفير البيانات الحساسة، مراقبة سجلات الوصول'],['Disable compromised accounts and contain the spread; notify SDAIA within 72 hours as the PDPL requires','تعطيل الحسابات المخترقة وحصر الانتشار، وإبلاغ سدايا خلال 72 ساعة كما يشترط نظام حماية البيانات الشخصية'],['Analyse the breach, inform affected customers, update security protocols','تحليل الاختراق، إبلاغ العملاء المتأثرين، تحديث البروتوكولات الأمنية']]],
+['T2','Ransomware attack','هجوم برامج الفدية','Malicious encryption of the platform or file storage','تشفير خبيث للمنصة أو مخزن الملفات',[.9,1,.9,.7],.9,.9,18000,'Mitigate','Daily backups and endpoint protection','نسخ احتياطي يومي وحماية للأجهزة الطرفية',5000,['V2','V8'],['A6'],
+[['Daily backups, endpoint security, email filtering','نسخ احتياطي يومي، حماية الأجهزة الطرفية، تصفية البريد'],['Isolate infected systems and engage the recovery team','عزل الأنظمة المصابة واستدعاء فريق التعافي'],['Restore from clean backups and fix the exploited weakness','الاستعادة من نسخ احتياطية سليمة ومعالجة الثغرة المستغلّة']]],
+['T5','Payment fraud','الاحتيال في الدفع','Fake or unauthorized transactions through the payment system','معاملات وهمية أو غير مصرّح بها عبر نظام الدفع',[.8,.9,.9,.8],.6,.9,16800,'Transfer','Cyber insurance covering fraudulent transactions','تأمين سيبراني يغطي المعاملات الاحتيالية',3500,['V3'],['A4'],
+[['Secure the payment gateway and monitor transaction logs','تأمين بوابة الدفع ومراقبة سجلات المعاملات'],['Block suspicious transactions and report to the gateway and bank','إيقاف المعاملات المشبوهة والإبلاغ لبوابة الدفع والبنك'],['Contact affected customers and strengthen fraud detection','التواصل مع العملاء المتأثرين وتقوية أنظمة كشف الاحتيال']]],
+['T6','Phishing attacks','هجمات التصيّد','Targeting employees to gain access to systems or data','استهداف الموظفين للوصول إلى الأنظمة أو البيانات',[.9,.8,.8,.7],.9,.6,3600,'Mitigate','Security awareness training for staff','تدريب الموظفين على التوعية الأمنية',2500,['V5','V1'],['A8'],
+[['Awareness training and phishing filters','تدريب توعوي وفلاتر للتصيّد'],['Quarantine affected inboxes and reset compromised accounts','عزل صناديق البريد المتأثرة وإعادة تعيين الحسابات المخترقة'],['Retrain staff and update anti-phishing policy','إعادة تدريب الموظفين وتحديث سياسة مكافحة التصيّد']]],
+['T9','Misconfiguration','الإعدادات الخاطئة','Weak cloud or platform settings that expose sensitive resources','إعدادات ضعيفة في السحابة أو المنصة تكشف موارد حساسة',[.9,.7,.8,.6],.9,.6,22400,'Mitigate','Regular audits and cloud hardening','تدقيق دوري وتقوية إعدادات السحابة',3000,['V4'],['A2'],
+[['Regular cloud audits and secure configuration templates','تدقيق سحابي دوري وقوالب إعداد آمنة'],['Shut down exposed services and fix access controls','إيقاف الخدمات المكشوفة وتصحيح صلاحيات الوصول'],['System-wide configuration review and admin retraining','مراجعة شاملة للإعدادات وإعادة تدريب المسؤولين']]],
+['T3','DDoS attack','هجوم حجب الخدمة الموزّع','Flooding the platform with traffic to take it offline','إغراق المنصة بالطلبات لإيقافها',[.7,.9,.8,.6],.7,.9,15000,'Mitigate','Anti-DDoS service and redundant network paths','خدمة حماية من حجب الخدمة ومسارات شبكة احتياطية',4000,['V6'],['A3','A2'],
+[['DDoS protection and redundant providers','حماية من حجب الخدمة ومزوّدون احتياطيون'],['Redirect traffic and activate backup servers','تحويل حركة المرور وتشغيل الخوادم الاحتياطية'],['Analyse the attack and upgrade network defences','تحليل الهجوم وتطوير دفاعات الشبكة']]],
+['T4','Insider misuse','إساءة الاستخدام الداخلية','Malicious actions by employees, such as leaking files','تصرفات ضارة من الموظفين مثل تسريب الملفات',[.6,.8,.7,.6],.6,.8,12000,'Mitigate','Least privilege and monitoring of privileged accounts (existing tools)','مبدأ أقل الصلاحيات ومراقبة الحسابات المميزة (بأدوات متوفرة)',0,['V7'],['A6','A5'],
+[['Least-privilege access and monitoring of privileged activity','صلاحيات بالحد الأدنى ومراقبة أنشطة الحسابات المميزة'],['Suspend involved accounts and preserve digital evidence','تعليق الحسابات المعنية وحفظ الأدلة الرقمية'],['HR investigation and stronger internal monitoring','تحقيق إداري وتعزيز المراقبة الداخلية']]],
+['T7','Exploiting software bugs','استغلال ثغرات البرمجيات','Attackers exploiting unpatched vulnerabilities in the platform','استغلال المهاجمين لثغرات غير مرقّعة في المنصة',[.5,.7,.7,.5],.5,.7,10000,'Mitigate','Patch management and regular vulnerability scans','إدارة التحديثات وفحص دوري للثغرات',2000,['V2'],['A3'],
+[['Patch all systems and applications regularly','تحديث جميع الأنظمة والتطبيقات بانتظام'],['Block exploit routes and start emergency patching','إغلاق مسارات الاستغلال والبدء بالترقيع الطارئ'],['Vulnerability scanning and better patch management','فحص الثغرات وتحسين إدارة التحديثات']]],
+['T8','Accidental data loss','فقدان البيانات غير المتعمد','Files deleted or corrupted without malicious intent','حذف الملفات أو تلفها دون قصد',[.5,.6,.6,.4],.5,.6,8000,'Mitigate','Automated backups and version control','نسخ احتياطي آلي وإدارة إصدارات',1500,['V8'],['A6'],
+[['Regular cloud backups and file versioning','نسخ احتياطي سحابي منتظم وحفظ إصدارات الملفات'],['Recover lost files from the latest backup','استعادة الملفات المفقودة من آخر نسخة احتياطية'],['Stronger data-handling procedures','إجراءات أقوى للتعامل مع البيانات']]]];
+
+const vulns=[
+['V1','Weak password policies','سياسات كلمات مرور ضعيفة','Simple staff passwords open to brute force','كلمات مرور بسيطة عرضة للتخمين'],
+['V2','Unpatched software','برمجيات غير محدّثة','Platform software and plugins not updated regularly','عدم تحديث المنصة والإضافات بانتظام'],
+['V3','No multi-factor authentication','غياب التحقق متعدد العوامل','No MFA on admin access','لا يوجد تحقق متعدد العوامل لحسابات الإدارة'],
+['V4','Misconfigured cloud settings','إعدادات سحابية خاطئة','Public access enabled on sensitive storage buckets','وصول عام مفعّل على حاويات تخزين حساسة'],
+['V5','Inadequate staff training','ضعف تدريب الموظفين','Staff not trained to spot phishing','الموظفون غير مدرَّبين على كشف التصيّد'],
+['V6','Single network path, no DDoS protection','مسار شبكة واحد دون حماية من حجب الخدمة','One provider and no traffic filtering','مزوّد واحد دون تصفية لحركة المرور'],
+['V7','Excessive privileges','صلاحيات زائدة','Staff hold more access than their role needs, unmonitored','صلاحيات تفوق حاجة الدور دون مراقبة'],
+['V8','No versioned or offline backups','غياب النسخ الاحتياطية المعزولة أو ذات الإصدارات','Deleted or encrypted files cannot be rolled back','لا يمكن استرجاع الملفات المحذوفة أو المشفّرة']];
+
+const tot=th.reduce((s,t)=>s+t[8],0),ctot=th.reduce((s,t)=>s+t[12],0);
+const $=id=>document.getElementById(id);
+const nHigh=th.filter(t=>lvl(t[6]*t[7])=='H').length;
+$('figs').innerHTML=[
+[sar(tot),'SAR expected annual loss','ريال خسارة سنوية متوقعة'],
+[sar(ctot),'SAR for all controls','ريال لجميع الضوابط'],
+[T(nHigh+' of 9',nHigh+' من 9'),'risks rated high','مخاطر بمستوى مرتفع']].map(f=>`<div class="fg"><b>${f[0]}</b><span>${T(f[1],f[2])}</span></div>`).join('');
+
+$('biz').innerHTML=[
+['Products','المنتجات','Templates, design kits, Excel tools, video tutorials','قوالب وحزم تصميم وأدوات Excel ودروس مرئية'],
+['Platform','المنصة','Custom web application on secure cloud hosting','تطبيق ويب مخصص على استضافة سحابية آمنة'],
+['Users','المستخدمون','Customers; developers, content creators, support agents','العملاء، والمطورون وصنّاع المحتوى وفريق الدعم'],
+['Operations','العمليات','Product uploads, customer data, payments, support','رفع المنتجات، بيانات العملاء، الدفع، الدعم'],
+['Revenue','الإيرادات','Subscriptions and single purchases','اشتراكات ومشتريات فردية']].map(r=>`<dt>${T(r[0],r[1])}</dt><dd>${T(r[2],r[3])}</dd>`).join('');
+
+/* ---------- risk map with what-if ---------- */
+const base=Object.fromEntries(th.map(t=>[t[0],[t[6],t[7]]]));
+const svg=$('mapsvg'),chips=$('chips');let cur='T1';
+chips.innerHTML=th.map(t=>`<button class="chip" type="button" data-t="${t[0]}">${t[0]} ${T(t[1],t[2])}</button>`).join('');
+const det=()=>{const t=th.find(x=>x[0]==cur);
+$('det').innerHTML=`<h3>${t[0]} ${T(t[1],t[2])}</h3><span id="lvB"></span>
+<div class="sl"><label for="sL"><span>${T('Likelihood','الاحتمالية')}</span><b id="vL"></b></label><input type="range" id="sL" min="0.1" max="1" step="0.05" value="${t[6]}"></div>
+<div class="sl"><label for="sI"><span>${T('Impact','الأثر')}</span><b id="vI"></b></label><input type="range" id="sI" min="0.1" max="1" step="0.05" value="${t[7]}"></div>
+<p class="note">${T('Report value','قيمة التقرير')}: ${base[cur][0]} × ${base[cur][1]} = ${(base[cur][0]*base[cur][1]).toFixed(2)} <button class="ghost" type="button" id="rs">${T('Reset','إرجاع')}</button></p>
+<dl class="kv"><dt>ALE</dt><dd>${sar(t[8])} ${T('SAR','ريال')}</dd><dt>${T('Strategy','الاستراتيجية')}</dt><dd>${T(...strat[t[9]])}</dd><dt>${T('Control','الضابط')}</dt><dd>${T(t[10],t[11])}</dd></dl>`;
+upd();chips.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==cur))};
+const upd=()=>{const t=th.find(x=>x[0]==cur),s=t[6]*t[7],l=lvl(s);$('lvB').className='lv '+l;$('lvB').innerHTML=`${T(...lvN[l])} · ${s.toFixed(2)}`;$('vL').textContent=t[6].toFixed(2);$('vI').textContent=t[7].toFixed(2)};
+$('det').addEventListener('input',e=>{const t=th.find(x=>x[0]==cur);if(e.target.id=='sL')t[6]=+e.target.value;if(e.target.id=='sI')t[7]=+e.target.value;draw();upd()});
+$('det').addEventListener('click',e=>{if(e.target.closest('#rs')){const t=th.find(x=>x[0]==cur);[t[6],t[7]]=base[cur];draw();det()}});
+let pos={};
+const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const ar=L()=='ar';
+const m={l:44,r:14,t:14,b:42},lo=.1,x=v=>m.l+(v-lo)/(1-lo)*(W-m.l-m.r),y=v=>H-m.b-(v-lo)/(1-lo)*(H-m.t-m.b);
+let o='';const n=18,st=(1-lo)/n;
+for(let i=0;i<n;i++)for(let j=0;j<n;j++){const a=lo+i*st,b=lo+j*st,c=lvl((a+st/2)*(b+st/2));o+=`<rect x="${x(a)}" y="${y(b+st)}" width="${x(a+st)-x(a)+.6}" height="${y(b)-y(b+st)+.6}" fill="var(--${c=='H'?'hi':c=='M'?'mid':'low'})"/>`}
+for(const v of [.2,.4,.6,.8,1]){o+=`<text x="${x(v)}" y="${H-m.b+18}" text-anchor="middle">${v}</text><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`}
+o+=`<text x="${(m.l+W-m.r)/2}" y="${H-4}" text-anchor="middle" font-weight="700">${ar?'الاحتمالية →':'Likelihood →'}</text><text transform="translate(13 ${(m.t+H-m.b)/2}) rotate(-90)" text-anchor="middle" font-weight="700">${ar?'الأثر →':'Impact →'}</text>`;
+o+=`<text x="${x(.15)}" y="${y(.15)}" font-weight="700">${ar?'منخفض':'Low'}</text><text x="${x(.62)}" y="${y(.62)}" font-weight="700" text-anchor="middle">${ar?'متوسط':'Medium'}</text><text x="${W-m.r-8}" y="${y(.74)}" text-anchor="end" font-weight="700">${ar?'مرتفع':'High'}</text>`;
+const g={};th.forEach(t=>{(g[t[6]+','+t[7]]??=[]).push(t)});
+const r=W<420?14:17;
+for(const k in g){const a=g[k];a.forEach((t,i)=>{const cx=x(t[6])+(i-(a.length-1)/2)*(r*2+4),cy=y(t[7]),hi=t[0]==cur,l=lvl(t[6]*t[7]);
+o+=`<g class="dot" data-t="${t[0]}" tabindex="0" role="button" aria-label="${t[0]}"><circle cx="${cx}" cy="${cy}" r="${hi?r+5:r}" fill="${l=='H'?'#c1121f':l=='M'?'#003049':'#669bbc'}" stroke="${hi?'#780000':'#fff'}" stroke-width="${hi?4:2}"/><text x="${cx}" y="${cy+4.5}" text-anchor="middle" style="fill:#fff;stroke:none;font-weight:700">${t[0]}</text></g>`})}
+svg.innerHTML=o};
+const pick=id=>{cur=id;det();draw()};
+svg.addEventListener('click',e=>{const d=e.target.closest('.dot');if(d)pick(d.dataset.t)});
+svg.addEventListener('keydown',e=>{const d=e.target.closest('.dot');if(d&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(d.dataset.t)}});
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.t)});
+const ro=new ResizeObserver(draw);ro.observe(svg);
+det();
+
+/* ---------- asset weights ---------- */
+const crit=[['Revenue impact','الأثر على الإيرادات'],['Replacement cost','تكلفة الاستبدال'],['Reputation','السمعة'],['Operational criticality','الأهمية التشغيلية']];
+let w=[30,20,20,30];
+$('wsl').innerHTML=crit.map((c,i)=>`<div class="sl"><label for="w${i}"><span>C${i+1} ${T(...c)}</span><b id="wv${i}">${w[i]}%</b></label><input type="range" id="w${i}" min="0" max="60" step="5" value="${w[i]}"></div>`).join('');
+const drawA=()=>{const sw=w.reduce((a,b)=>a+b,0)||1;const sc=assets.map(a=>[a,Math.round(a[5].reduce((s,v,i)=>s+v*w[i],0)/sw*100)]).sort((a,b)=>b[1]-a[1]);
+$('arank').innerHTML=sc.map((x,i)=>`<div class="arow"><span class="rk">${i+1}</span><span><b>${x[0][0]}</b> ${T(x[0][1],x[0][2])}</span><div class="bar2w"><div class="bar2" style="width:${x[1]}%"></div></div><b style="text-align:end">${x[1]}%</b></div>`).join('');
+w.forEach((v,i)=>$('wv'+i).textContent=Math.round(v/sw*100)+'%')};
+$('wsl').addEventListener('input',e=>{const i=+e.target.id.slice(1);w[i]=+e.target.value;drawA()});
+$('wreset').addEventListener('click',()=>{w=[30,20,20,30];w.forEach((v,i)=>$('w'+i).value=v);drawA()});
+drawA();
+const sbar=v=>`<div class="sb"><i style="width:${v*.8}%"></i><b>${v}%</b></div>`;
+$('atab').innerHTML=`<thead><tr><th>ID</th><th>${T('Asset','الأصل')}</th><th>${T('Category','الفئة')}</th><th class="n">C1</th><th class="n">C2</th><th class="n">C3</th><th class="n">C4</th><th>${T('Score','الدرجة')}</th><th class="n">SLE</th><th class="n">ARO</th><th class="n">ALE</th></tr></thead><tbody>`+
+assets.map(a=>`<tr><td>${a[0]}</td><td>${T(a[1],a[2])}</td><td>${T(a[3],a[4])}</td>${a[5].map(v=>`<td class="n">${v}</td>`).join('')}<td>${sbar(ws(a[5],aw))}</td><td class="n">${sar(a[6])}</td><td class="n">${a[7]}</td><td class="n">${sar(a[6]*a[7])}</td></tr>`).join('')+'</tbody>';
+
+/* ---------- threats, sortable ---------- */
+const orig=Object.fromEntries(th.map(t=>[t[0],[t[6],t[7]]]));
+let tk='p',td=-1;
+const tval={id:t=>+t[0].slice(1),p:t=>ws(t[5],tw),s:t=>orig[t[0]][0]*orig[t[0]][1],a:t=>t[8]};
+const drawT=()=>{const rows=[...th].sort((a,b)=>(tval[tk](a)-tval[tk](b))*td);const hb=(k,lbl,cl='')=>`<th class="${cl}"><button type="button" data-k="${k}">${lbl} ${tk==k?(td<0?'↓':'↑'):''}</button></th>`;
+$('ttab').innerHTML=`<thead><tr>${hb('id','ID')}<th>${T('Threat','التهديد')}</th><th class="n">C1</th><th class="n">C2</th><th class="n">C3</th><th class="n">C4</th>${hb('p',T('Priority','الأولوية'))}${hb('s',T('L × I','الاحتمالية × الأثر'),'n')}${hb('a','ALE','n')}<th>${T('Level','المستوى')}</th></tr></thead><tbody>`+
+rows.map(t=>{const[L0,I0]=orig[t[0]],s=L0*I0,l=lvl(s);return `<tr data-t="${t[0]}"><td>${t[0]}</td><td><b>${T(t[1],t[2])}</b><br><small style="color:var(--mut)">${T(t[3],t[4])}</small></td>${t[5].map(v=>`<td class="n">${v}</td>`).join('')}<td>${sbar(ws(t[5],tw))}</td><td class="n">${L0} × ${I0} = ${s.toFixed(2)}</td><td class="n">${sar(t[8])}</td><td><span class="lv ${l}">${T(...lvN[l])}</span></td></tr>`}).join('')+'</tbody>'};
+$('ttab').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;if(tk==b.dataset.k)td=-td;else{tk=b.dataset.k;td=tk=='id'?1:-1}drawT()});
+drawT();
+$('vtab').innerHTML=`<thead><tr><th>ID</th><th>${T('Vulnerability','الثغرة')}</th></tr></thead><tbody>`+vulns.map(v=>`<tr data-v="${v[0]}" tabindex="0" style="cursor:pointer"><td>${v[0]}</td><td><b>${T(v[1],v[2])}</b><br><small style="color:var(--mut)">${T(v[3],v[4])}</small></td></tr>`).join('')+'</tbody>';
+const aname=id=>{const a=assets.find(x=>x[0]==id);return T(a[1],a[2])};
+$('tva').innerHTML=`<thead><tr><th>${T('Threat','التهديد')}</th><th>${T('Vulnerabilities','الثغرات')}</th><th>${T('Affected asset','الأصل المتأثر')}</th></tr></thead><tbody>`+th.map(t=>`<tr data-vs="${t[13].join(' ')}"><td>${t[0]} ${T(t[1],t[2])}</td><td>${t[13].map(v=>`<span class="tag">${v}</span>`).join('')}</td><td>${t[14].map(a=>`<span class="tag">${a} ${aname(a)}</span>`).join('')}</td></tr>`).join('')+'</tbody>';
+const hiV=v=>{document.querySelectorAll('#tva tr[data-vs]').forEach(r=>{const on=v&&r.dataset.vs.split(' ').includes(v);r.style.background=on?'var(--rose)':'';r.style.opacity=v&&!on?.4:1});document.querySelectorAll('#vtab tr[data-v]').forEach(r=>r.style.background=r.dataset.v==v?'var(--rose)':'')};
+let vpin=null;
+$('vtab').addEventListener('mouseover',e=>{const r=e.target.closest('tr[data-v]');if(r&&!vpin)hiV(r.dataset.v)});
+$('vtab').addEventListener('mouseleave',()=>{if(!vpin)hiV(null)});
+$('vtab').addEventListener('click',e=>{const r=e.target.closest('tr[data-v]');if(!r)return;vpin=vpin==r.dataset.v?null:r.dataset.v;hiV(vpin)});
+$('vtab').addEventListener('keydown',e=>{const r=e.target.closest('tr[data-v]');if(r&&e.key=='Enter'){vpin=vpin==r.dataset.v?null:r.dataset.v;hiV(vpin)}});
+
+/* ---------- control planner ---------- */
+$('rules').innerHTML=[
+['Mitigate','Control cost is Low or Moderate and lower than the expected annual loss.','تكلفة الضابط منخفضة أو متوسطة وأقل من الخسارة السنوية المتوقعة.'],
+['Transfer','The loss is mainly financial and a third party (insurer, payment provider) can carry it for less.','الخسارة مالية بالأساس ويمكن لطرف ثالث (شركة تأمين أو مزوّد الدفع) تحمّلها بتكلفة أقل.'],
+['Avoid','Risk is High and the control cost is High: stop or redesign the activity.','الخطر مرتفع وتكلفة الضابط مرتفعة: إيقاف النشاط أو إعادة تصميمه.'],
+['Accept','Risk is Low or Medium and the control would cost more than the expected loss.','الخطر منخفض أو متوسط وتكلفة الضابط تفوق الخسارة المتوقعة.']].map(r=>`<li><b>${T(...strat[r[0]])}:</b> ${T(r[1],r[2])}</li>`).join('');
+const mx=Math.max(...th.map(t=>t[8]));const on=new Set(th.map(t=>t[0]));
+const tsA=[...th].sort((a,b)=>b[8]-a[8]);
+$('crow').innerHTML=tsA.map(t=>{const l=lvl(orig[t[0]][0]*orig[t[0]][1]);return `<label class="crow" data-t="${t[0]}"><input type="checkbox" checked data-t="${t[0]}"><div><b>${t[0]} ${T(t[1],t[2])}</b> <span class="lv ${l}">${T(...lvN[l])}</span><small>${T(...strat[t[9]])}: ${T(t[10],t[11])}</small><div class="bars"><i class="l" style="width:${t[8]/mx*100}%"></i><i class="c" style="width:${Math.max(t[12]/mx*100,.8)}%"></i></div></div><div style="text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums">${sar(t[8])}<br><span style="color:var(--ok)">${sar(t[12])}</span></div></label>`}).join('');
+const drawS=()=>{let c=0,cov=0;th.forEach(t=>{if(on.has(t[0])){c+=t[12];cov+=t[8]}});const left=tot-cov;
+document.querySelectorAll('.crow').forEach(r=>r.classList.toggle('off',!on.has(r.dataset.t)));
+$('csum').innerHTML=`<h3>${T('Your plan','خطتك')}</h3><div class="note">${T('Controls selected','الضوابط المختارة')}: ${on.size} / 9</div>
+<p style="margin:12px 0 0">${T('Yearly cost','التكلفة السنوية')}</p><div class="big">${sar(c)} <small style="font-size:16px">${T('SAR','ريال')}</small></div>
+<div class="meter"><i style="width:${Math.min(c/30000*100,100)}%;background:${c>=30000?'var(--mar)':'var(--ok)'}"></i></div><div class="note">${T('of the 30,000 SAR "High cost" line','من حد 30,000 ريال للتكلفة المرتفعة')}</div>
+<p style="margin:12px 0 0">${T('Expected loss covered','الخسارة المتوقعة المغطاة')}</p><div class="big" style="color:var(--ok)">${sar(cov)}</div>
+<div class="meter"><i style="width:${cov/tot*100}%"></i></div>
+<p style="margin:12px 0 0">${T('Expected loss left uncovered','الخسارة المتوقعة غير المغطاة')}</p><div class="big" style="color:var(--mar)">${sar(left)}</div>
+<p class="note" style="margin-top:12px">${c?T(`Each 1 SAR on controls addresses about ${(cov/c).toFixed(1)} SAR of expected loss.`,`كل 1 ريال على الضوابط يعالج نحو ${(cov/c).toFixed(1)} ريال من الخسارة المتوقعة.`):T('No controls selected.','لم يتم اختيار أي ضابط.')}</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" type="button" id="all">${T('Select all','اختيار الكل')}</button><button class="ghost" type="button" id="none">${T('Clear','إلغاء الكل')}</button></div>`};
+$('crow').addEventListener('change',e=>{const t=e.target.dataset.t;if(!t)return;e.target.checked?on.add(t):on.delete(t);drawS()});
+$('csum').addEventListener('click',e=>{const all=e.target.closest('#all'),none=e.target.closest('#none');if(!all&&!none)return;document.querySelectorAll('#crow input').forEach(i=>{i.checked=!!all;all?on.add(i.dataset.t):on.delete(i.dataset.t)});drawS()});
+drawS();
+
+/* ---------- incident response ---------- */
+let it='T1',ph=0,timer=null;
+const itabs=$('itabs');
+itabs.innerHTML=th.map(t=>`<button class="chip" role="tab" type="button" data-t="${t[0]}">${t[0]} ${T(t[1],t[2])}</button>`).join('');
+const phases=[['Before the incident','قبل الحادثة'],['During the incident','أثناء الحادثة'],['After the incident','بعد الحادثة']];
+const drawI=()=>{const t=th.find(x=>x[0]==it);itabs.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.t==it);b.setAttribute('aria-selected',b.dataset.t==it)});
+$('ipan').innerHTML=phases.map((h,i)=>`<button type="button" class="ph${i==ph?' on':''}" data-p="${i}"><h3><i>${i+1}</i>${T(...h)}</h3><p>${T(...t[15][i])}</p></button>`).join('')};
+itabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b){it=b.dataset.t;ph=0;drawI()}});
+$('ipan').addEventListener('click',e=>{const b=e.target.closest('.ph');if(b){ph=+b.dataset.p;drawI()}});
+$('play').addEventListener('click',()=>{clearInterval(timer);ph=0;drawI();timer=setInterval(()=>{if(ph>=2){clearInterval(timer);return}ph++;drawI()},1600)});
+drawI();
+
+/* ---------- recovery clock ---------- */
+$('rfig').innerHTML=[[T('2–4 h','2 إلى 4 ساعات'),'RTO for critical systems','زمن الاستعادة للأنظمة الحرجة'],[T('24 h','24 ساعة'),'RTO for non-critical systems','زمن الاستعادة للأنظمة غير الحرجة'],[T('1 h','ساعة واحدة'),'RPO for customer and order data (live sync)','نقطة الاستعادة لبيانات العملاء والطلبات (مزامنة مستمرة)'],[T('24 h','24 ساعة'),'RPO for product files (daily backup)','نقطة الاستعادة لملفات المنتجات (نسخ يومي)']].map(f=>`<div class="fg" style="background:var(--card);border:1px solid var(--line)"><b>${f[0]}</b><span style="color:var(--mut)">${T(f[1],f[2])}</span></div>`).join('');
+const steps=[['Detection','الاكتشاف','IT team','فريق تقنية المعلومات',0,.5,'Identify the incident: breach, server failure or ransomware','تحديد الحادثة: اختراق أو تعطل خادم أو برامج فدية'],['Containment','الاحتواء','Security / IT','الأمن / تقنية المعلومات',.5,1.5,'Disconnect affected accounts and systems at once','فصل الحسابات والأنظمة المتأثرة فوراً'],['Recovery','الاستعادة','IT operations','عمليات تقنية المعلومات',1.5,3,'Restore files and customer data from the latest cloud backup','استعادة الملفات وبيانات العملاء من آخر نسخة سحابية'],['Validation','التحقق','IT team','فريق تقنية المعلومات',3,4,'Restart the store in a clean environment and test it','إعادة تشغيل المتجر في بيئة نظيفة واختباره'],['Documentation','التوثيق','Management','الإدارة',4,99,'Record what happened for follow-up and lessons learned','توثيق ما حدث للمتابعة واستخلاص الدروس']];
+const systems=[['Online store','المتجر الإلكتروني',4],['Payments','الدفع',4],['Product downloads','تحميل المنتجات',4],['Customer support','دعم العملاء',4],['Product uploads','رفع المنتجات',24],['Internal reports','التقارير الداخلية',24]];
+const drawR=()=>{const h=+$('hrs').value;$('hv').textContent=h;const si=steps.findIndex(s=>h>=s[4]&&h<s[5]);
+$('phase').innerHTML=steps.map((s,i)=>`<div class="${i==si?'on':''}"><b>${T(s[0],s[1])}</b><small>${T(s[2],s[3])}</small></div>`).join('');
+$('pnote').innerHTML=`<b>${T(steps[si][0],steps[si][1])}:</b> ${T(steps[si][6],steps[si][7])}`;
+$('sys').innerHTML=systems.map(s=>{const up=h>=s[2];return `<div class="sy"><span>${T(s[0],s[1])} <small class="note">${s[2]==4?T('critical','حرج'):T('non-critical','غير حرج')}</small></span><span class="st ${up?'u':'d'}">${up?T('Back online','عاد للعمل'):T('Down','متوقف')}</span></div>`}).join('')};
+$('hrs').addEventListener('input',drawR);drawR();
+const li=a=>a.map(x=>`<li>${T(x[0],x[1])}</li>`).join('');
+$('drpl').innerHTML=li([['Scope: store systems, cloud servers, customer data, digital products','النطاق: أنظمة المتجر، الخوادم السحابية، بيانات العملاء، المنتجات الرقمية'],['Remove the weakness that caused the incident before reopening','إزالة الثغرة المسببة للحادثة قبل إعادة الفتح'],['Inform affected customers and reassure them the situation is under control','إبلاغ العملاء المتأثرين وطمأنتهم بأن الوضع تحت السيطرة'],['Install security updates and test every system before reopening','تثبيت التحديثات الأمنية واختبار كل نظام قبل إعادة الفتح'],['Review the plan periodically and after every major incident','مراجعة الخطة دورياً وبعد كل حادثة كبرى']]);
+$('bcpl').innerHTML=li([['Critical functions: store availability, downloads, payments, support','الوظائف الحرجة: توفر المتجر، التحميل، الدفع، الدعم'],['Backup server runs the store temporarily if the main site stops','خادم احتياطي يشغّل المتجر مؤقتاً إذا توقف الموقع الرئيسي'],['Staff work securely from home over VPN','عمل الموظفين من المنزل بأمان عبر VPN'],['More than one payment gateway, so orders continue if one fails','أكثر من بوابة دفع حتى تستمر الطلبات عند تعطل إحداها'],['Data syncs automatically between sites so nothing is lost','مزامنة تلقائية للبيانات بين المواقع حتى لا يُفقد شيء'],['Instant status alerts to customers by email and on the site','تنبيهات فورية للعملاء بحالة الخدمة عبر البريد وعلى الموقع']]);
+
+/* ---------- quiz ---------- */
+const qs=[
+[['Which threat has the highest expected annual loss?','أي تهديد له أعلى خسارة سنوية متوقعة؟'],[['Data breach','اختراق البيانات'],['Ransomware','برامج الفدية'],['DDoS attack','هجوم حجب الخدمة']],0,['Data breach: 14,400 × 3 = 43,200 SAR a year.','اختراق البيانات: 14,400 × 3 = 43,200 ريال سنوياً.']],
+[['How is ALE calculated?','كيف تُحسب الخسارة السنوية المتوقعة ALE؟'],[['SLE + ARO','SLE + ARO'],['SLE × ARO','SLE × ARO'],['Risk score × control cost','درجة الخطر × تكلفة الضابط']],1,['Single loss × how many times a year it happens.','خسارة الحادثة الواحدة × عدد مرات حدوثها في السنة.']],
+[['Why is payment fraud transferred instead of mitigated?','لماذا نُقل خطر الاحتيال في الدفع بدل تخفيفه؟'],[['It is a low risk','لأنه خطر منخفض'],['The loss is financial and insurance carries it for less','لأن الخسارة مالية والتأمين يتحملها بتكلفة أقل'],['There is no control for it','لأنه لا يوجد ضابط له']],1,['Cyber insurance (3,500 SAR) covers fraudulent transactions.','التأمين السيبراني (3,500 ريال) يغطي المعاملات الاحتيالية.']],
+[['What is the RPO for customer and order data?','ما نقطة الاستعادة RPO لبيانات العملاء والطلبات؟'],[['1 hour','ساعة واحدة'],['4 hours','4 ساعات'],['24 hours','24 ساعة']],0,['Live sync between sites keeps loss under an hour.','المزامنة المستمرة بين المواقع تبقي الفقد أقل من ساعة.']]];
+const ans={};
+const drawQ=()=>{$('qz').innerHTML=qs.map((q,i)=>`<div class="panel q"><h3>${i+1}. ${T(...q[0])}</h3><div class="opts">${q[1].map((o,j)=>`<button type="button" class="opt${i in ans?(j==q[2]?' y':j==ans[i]?' n':''):''}" data-q="${i}" data-o="${j}">${T(...o)}</button>`).join('')}</div>${i in ans?`<p class="note" style="margin:10px 0 0">${ans[i]==q[2]?T('Correct. ','صحيح. '):T('Not quite. ','ليست الإجابة. ')}${T(...q[3])}</p>`:''}</div>`).join('');
+const k=Object.keys(ans).length,c=Object.entries(ans).filter(([i,v])=>qs[i][2]==v).length;$('score').innerHTML=k?`${c} / ${qs.length}`:T('4 questions','4 أسئلة')};
+$('qz').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q;if(i in ans)return;ans[i]=+b.dataset.o;drawQ()});
+drawQ();
+
+$('rl').innerHTML=[
+['NIST, “Guide for Conducting Risk Assessments,” SP 800-30 Rev. 1, 2012.','https://csrc.nist.gov/pubs/sp/800/30/r1/final'],
+['OWASP Foundation, “OWASP Risk Rating Methodology.”','https://owasp.org/www-community/OWASP_Risk_Rating_Methodology'],
+['ISO/IEC 27005:2022, “Guidance on managing information security risks.”','https://www.iso.org/standard/80585.html'],
+['OWASP Foundation, “OWASP Top 10.”','https://owasp.org/www-project-top-ten/'],
+['NIST, “Security and Privacy Controls for Information Systems and Organizations,” SP 800-53 Rev. 5, 2020.','https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final'],
+['SDAIA, Personal Data Protection Law (PDPL) and its Implementing Regulations.','https://sdaia.gov.sa/'],
+['(ISC)², CISSP Common Body of Knowledge, Security and Risk Management domain.',''],
+['SimpleRisk, open-source risk management tool.','https://www.simplerisk.com/']].map(r=>`<li>${r[0]}${r[1]?` <a href="${r[1]}">${r[1].replace(/^https:\/\//,'').slice(0,48)}</a>`:''}</li>`).join('');
+
+/* ---------- nav highlight + language ---------- */
+const links=[...document.querySelectorAll('#nav a')];
+const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+en.target.id))})},{rootMargin:'-40% 0px -55% 0px'});
+links.forEach(a=>{const s=document.querySelector(a.getAttribute('href'));if(s)io.observe(s)});
+const setLang=l=>{const h=document.documentElement;h.lang=l;h.dir=l=='ar'?'rtl':'ltr';try{localStorage.setItem('dm-lang',l)}catch(_){}draw()};
+let saved=null;try{saved=localStorage.getItem('dm-lang')}catch(_){}
+if(saved)setLang(saved);
+$('lang').addEventListener('click',()=>setLang(L()=='ar'?'en':'ar'));
+}
+</script>
+</body>
+</html>
