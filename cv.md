@@ -26,7 +26,7 @@ Cybersecurity & Forensic Computing graduate from the University of Prince Mugrin
 
 ## Awards
 
-**1st Place — AI Hackathon, Al-Madinah** · December 2026
+**1st Place — AI Hackathon in Al-Madinah (هاكاثون الذكاء الاصطناعي بالمدينة المنورة)** · December 2026
 University of Prince Mugrin · organized by Manara with the Ministry of Communications and IT · enabled by AWS · Team TRINOVA (Daniyah Alharbi, Leen Alrifai, Waad Alhazmi)
 - Project "A Store That Never Stops": migrated a small Saudi e-commerce store to a highly available AWS architecture (CloudFront, ALB, Auto Scaling EC2 across two AZs, RDS Multi-AZ, S3, VPC endpoints) at ~41% lower yearly cost
 - Generative AI on Amazon Bedrock (Nova Lite): product translation into 12 languages based on the Nusuk app's languages, Guardrails against health claims and misleading content, back-translation for human review, automated outage and weekly sales emails
