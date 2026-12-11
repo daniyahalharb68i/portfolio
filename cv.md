@@ -38,8 +38,8 @@ University of Prince Mugrin · organized by Manara with the Ministry of Communic
 - **Saudi Cybersecurity Ecosystem** (2026) — interactive bilingual map (NCA, SDAIA, DGA, CST, SAMA) of regulators, frameworks, players, services and sectors. https://daniyahalharb68i.github.io/cybersecurity-ecosystem/ · Code: https://github.com/daniyahalharb68i/cybersecurity-ecosystem
 - **MobiGard** (graduation project, 2026) — Android app scoring installed apps' permission risk with a cloud AI backend; Jetpack Compose, Render, PDF reports, grade A. Code (Android app): https://github.com/daniyahalharb68i/MobiGard
 - **DigiMart Security Risk Assessment** — NIST SP 800-30, OWASP Risk Rating, ISO/IEC 27005; SLE/ALE; IRP/DRP/BCP. Interactive dashboard: https://daniyahalharb68i.github.io/DigiMart-Risk-Management/ · Report: https://drive.google.com/file/d/1LQpgfwMropuBHAtqrVnwP3gHp739cpc5/view
-- **Private Cloud (Raspberry Pi & Nextcloud)** — HTTPS/TLS, MariaDB, firewall rules, authentication
-- **Mobile Forensics Case** — Samsung Galaxy S7 investigation with Magnet AXIOM
+- **Private Cloud (Raspberry Pi & Nextcloud)** — HTTPS/TLS, MariaDB, firewall rules, authentication. Interactive report: https://daniyahalharb68i.github.io/Private-Cloud-/
+- **Mobile Forensics Case** — Samsung Galaxy S7 investigation with Magnet AXIOM (Jim Turk case). Interactive report: https://daniyahalharb68i.github.io/Mobile-Forensics-FC495-Mobile-Forensics-Case-Jim-Turk-Investigation/
 - **World Screen** — movie database web app (PHP, MySQL, JavaScript)
 
 ## Skills
