@@ -6,7 +6,7 @@ Portfolio: https://daniyahalharb68i.github.io/portfolio/ · LinkedIn: https://ww
 
 ## Summary
 
-Cybersecurity & Forensic Computing graduate specializing in digital and mobile forensics, mobile security, and GRC. Hands-on with NCA ECC compliance tooling and secure AWS architecture. 1st place winner, AI Hackathon in Al-Madinah (2026). Seeking opportunities in Saudi Arabia and the region. Arabic (native) and English (professional; degree taught in English).
+Cybersecurity & Forensic Computing graduate from the University of Prince Mugrin. Interested in digital and mobile forensics, Governance, Risk & Compliance (GRC), cybersecurity awareness, and building AI-powered solutions that strengthen security and serve the cybersecurity field. Hands-on with NCA ECC compliance tooling and secure AWS architecture. 1st place winner, AI Hackathon in Al-Madinah (2026). Seeking opportunities in Saudi Arabia and the region. Arabic (native) and English (professional; degree taught in English).
 
 ## Education
 
@@ -19,7 +19,7 @@ Cybersecurity & Forensic Computing graduate specializing in digital and mobile f
 
 ## Experience
 
-**Summer Trainee — Information Crimes Examination Division** · Criminal Evidence Department, Al-Madinah Al-Munawwarah · Summer 2025
+**Summer Trainee — Criminal Evidence Department, Cybercrimes Unit** (الأدلة الجنائية، شعبة الجرائم المعلوماتية) · Al-Madinah Al-Munawwarah · Summer 2025
 - Supervised field training under Lt. Col. Abdullah Al-Zahrani
 - Assisted in digital forensic analysis and evidence handling for cybercrime cases
 - Recognized for diligence, quick analytical thinking and applying academic knowledge in a real investigative environment
@@ -67,4 +67,4 @@ University of Prince Mugrin · organized by Manara with the Ministry of Communic
 ## References
 
 - Dr. Ahmad Raza Cheema — Assistant Professor of Cyber Security, University of Prince Mugrin (capstone supervisor)
-- Lt. Col. Abdullah Hazaa Al-Zahrani — Director, Information Crime Division, Al-Madinah Al-Munawwarah Police
+- Lt. Col. Abdullah Hazaa Al-Zahrani — Director, Cybercrimes Unit (شعبة الجرائم المعلوماتية), Al-Madinah Al-Munawwarah Police
