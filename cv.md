@@ -34,7 +34,7 @@ University of Prince Mugrin · organized by Manara with the Ministry of Communic
 
 ## Projects
 
-- **ECC Policy Review Map** (2026) — NCA ECC-2:2024 compliance workbench: 108 controls, three-layer assessment, GECC-2:2026 evidence checklist, remediation roadmap, PDF report. https://daniyahalharb68i.github.io/ecc-policy-review-map/ · Code: https://github.com/daniyahalharb68i/ecc-policy-review-map
+- **ECC Policy Review Map** (2026) — NCA ECC-2:2024 compliance workbench: 108 controls, three-layer assessment, GECC-2:2026 evidence checklist, remediation roadmap, PDF report. https://daniyahalharb68i.github.io/ecc-policy-review-map/ · Tutorial video (Arabic): https://daniyahalharb68i.github.io/portfolio/media/ecc-tutorial-ar.mp4 · Code: https://github.com/daniyahalharb68i/ecc-policy-review-map
 - **Saudi Cybersecurity Ecosystem** (2026) — interactive bilingual map (NCA, SDAIA, DGA, CST, SAMA) of regulators, frameworks, players, services and sectors. https://daniyahalharb68i.github.io/cybersecurity-ecosystem/ · Code: https://github.com/daniyahalharb68i/cybersecurity-ecosystem
 - **MobiGard** (graduation project, 2026) — Android app scoring installed apps' permission risk with a cloud AI backend; Jetpack Compose, Render, PDF reports, grade A. Code (Android app): https://github.com/daniyahalharb68i/MobiGard
 - **DigiMart Security Risk Assessment** — NIST SP 800-30, OWASP Risk Rating, ISO/IEC 27005; SLE/ALE; IRP/DRP/BCP. Interactive dashboard: https://daniyahalharb68i.github.io/DigiMart-Risk-Management/ · Report: https://drive.google.com/file/d/1LQpgfwMropuBHAtqrVnwP3gHp739cpc5/view
